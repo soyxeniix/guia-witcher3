@@ -363,7 +363,7 @@ const ZTH={'KAER MORHEN':['#8fb0cc','<path d="M2 20 9 7l4 6 3-4 6 11z"/><path d=
 'SKELLIGE':['#62b6da','<path d="M3 16c3 2 6 2 9 0s6-2 9 0"/><path d="M7 13V4l7 7H7"/><path d="M3 20c3 2 6 2 9 0s6-2 9 0"/>','Las islas de los clanes'],
 'HEARTS OF STONE':['#d84a5f','<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/><path d="M9 11.5l2 2 4-4"/>','Expansión: el hombre de los espejos'],
 'BLOOD AND WINE':['#c15c9d','<path d="M7 3h10l-1 6a4 4 0 0 1-8 0z"/><path d="M12 13v6M8 21h8"/>','Expansión: Toussaint']};
-function zban(z,p){const t=ZTH[z]||['#d4a84b','',''];return `<div class="zban" style="--z:${t[0]}">${land(z)}<svg viewBox="0 0 24 24" aria-hidden="true">${t[1]}</svg><div><h2>${esc((ZONES[z]||[z])[0])}</h2><small>${esc(t[2])}</small></div><span class="pc">${p} %</span></div>`}
+function zban(z,p){const t=ZTH[z]||['#d4a84b','',''];return `<div class="zban" data-z="${esc(z)}" style="--z:${t[0]}">${land(z)}<svg viewBox="0 0 24 24" aria-hidden="true">${t[1]}</svg><div><h2>${esc((ZONES[z]||[z])[0])}</h2><small>${esc(t[2])}</small></div><span class="pc">${p} %</span></div>`}
 const FAC={'REINOS DEL NORTE':['#6b9be0','#13213a','<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="M12 7v10M8 11h8"/>'],
 'NILFGAARD':['#d4a84b','#221b0b','<circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M5 19l3-3M16 8l3-3"/>'],
 "SCOIA'TAEL":['#86c25d','#14240f','<path d="M5 19C5 10 10 5 20 4c-1 10-6 15-15 15z"/><path d="M5 19 13 11"/>'],
@@ -400,7 +400,7 @@ return h+`</div><div class="gfoot"><a href="${url(g.w)}" target="_blank" rel="no
 const ORIG='https://docs.google.com/spreadsheets/d/12H5lZC6vLFj0JToLSD2ZE7EcMN6MrmltL9SM_G6EUNU/edit?usp=sharing';
 const COFFEE='https://buymeacoffee.com/ChrisRi';
 const REDDIT='https://www.reddit.com/r/thewitcher3/s/4WYaeVWi56';
-function creditHTML(x){return `<div class="credit">${x?'<button class="x" id="cx" aria-label="Ocultar">×</button>':''}<h3>Esta guía es obra de ChrisRi</h3><p>El orden de las misiones, los niveles y todos los consejos son trabajo de <b>ChrisRi</b> (publicado en Reddit por u/TormundGiantsBane44), con muchos detalles extra de <b>xLetalis</b>. Esta app solo es una forma cómoda de verla en el celular, traducida al español latino. Si te sirve, apoya al creador.</p><div class="row"><a class="cof" href="${COFFEE}" target="_blank" rel="noopener">Invítale un café a ChrisRi</a><a class="org" href="${ORIG}" target="_blank" rel="noopener">Guía original</a><a class="org" href="${REDDIT}" target="_blank" rel="noopener">Publicación en Reddit</a></div></div>`}
+function creditHTML(x){return `<div class="credit">${x?'<button class="x" id="cx" aria-label="Ocultar">×</button>':''}<h3>Esta guía es obra de ChrisRi</h3><p>El orden de las misiones, los niveles y todos los consejos son trabajo de <b>ChrisRi</b> (publicado en Reddit por u/TormundGiantsBane44), con muchos detalles extra de <b>xLetalis</b>. Esta guía web solo es una forma más cómoda de consultarla, traducida al español latino. Si te sirve, apoya al creador.</p><div class="row"><a class="cof" href="${COFFEE}" target="_blank" rel="noopener">Invítale un café a ChrisRi</a><a class="org" href="${ORIG}" target="_blank" rel="noopener">Guía original</a><a class="org" href="${REDDIT}" target="_blank" rel="noopener">Publicación en Reddit</a></div></div>`}
 
 function qdone(n){const r=document.querySelector('#top .row');if(r){r.classList.remove('vib');void r.offsetWidth;r.classList.add('vib')}
 let el=document.getElementById('qtoast');if(!el){el=document.createElement('div');el.id='qtoast';el.setAttribute('role','status');document.body.appendChild(el)}
@@ -463,6 +463,7 @@ const LAND={'KAER MORHEN':'<path d="M0 60L28 26l14 12 26-28 24 30 14-10 18 16 22
 function land(z){const l=LAND[z];return l?`<svg class="land" viewBox="0 0 240 60" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">${l}</svg>`:''}
 function nextIdx(){let last=-1;D.orden.forEach((o,k)=>{if(o.t==='q'&&!o.any&&done.has(o.id))last=k});
   let i=D.orden.findIndex((o,k)=>k>last&&o.t==='q'&&!done.has(o.id));if(i<0)i=D.orden.findIndex(o=>o.t==='q'&&!done.has(o.id));return i}
+function syncZone(id){const o=quests().find(x=>x.id===id);if(!o)return;const zq=quests().filter(x=>x.zone===o.zone).map(x=>x.id);document.querySelectorAll('.zban').forEach(b=>{if(b.dataset.z===o.zone){const pc=b.querySelector('.pc');if(pc)pc.textContent=pct(zq)+' %'}})}
 function syncNext(){const n=document.querySelector('.nextc');if(!n)return;const tmp=document.createElement('div');tmp.innerHTML=nextCard();const nn=tmp.firstElementChild;nn.classList.add('nflash');n.replaceWith(nn)}
 function nextCard(){const i=nextIdx();if(i<0)return `<div class="nextc"><small>Tu próxima misión</small><b class="nname">¡Completaste todas las misiones!</b></div>`;
   const o=D.orden[i];const cat=CATS[o.cat]||CATS.other;const lv=level(o.name);const [zn]=ZONES[o.zone]||[o.zone];
@@ -626,7 +627,7 @@ function vProgreso(){
   <div class="box"><h3>Sonido</h3><p class="small">Toca un acorde de laúd con campana al completar una misión.</p><button class="btn alt" id="bsfx">${sndOn()?'Sonido activado · tocar para silenciar':'Sonido desactivado · tocar para activar'}</button></div>
   <div class="box"><h3>Empezar de cero</h3><p class="small">Desmarca todo. Copia antes tu código por si acaso.</p><button class="btn alt" id="breset">Borrar mi progreso</button><div class="msg" id="mreset"></div></div>
   <div class="box"><h3>Créditos</h3><p class="small">Guía original de u/TormundGiantsBane44 en Reddit (r/thewitcher3), traducida al español latino. Muchos detalles extra son de xLetalis; la lista de retos, de llamanthesky. Los enlaces de misiones llevan a la wiki de The Witcher en Fandom (en inglés) y los mapas son de tiva85 y MapGenie. Música de fondo: «The Old Tower Inn» de RandomMind (CC0).</p><p><a href="${url(D.support.l)}" target="_blank" rel="noopener">Apoyar al autor original ↗</a></p>
-  <p class="small">Para usarla como app: en el celular abre el menú del navegador y elige «Agregar a la pantalla de inicio».</p></div>`;
+  <p class="small">Para tenerla a mano en el celular: abre el menú del navegador y elige «Agregar a la pantalla de inicio».</p></div>`;
 }
 function vBuscar(q){
   q=q.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
@@ -672,7 +673,7 @@ document.addEventListener('click',e=>{
     const d=t.closest('.det');if(d)d.classList.toggle('done',on);
     const it=t.closest('.item');if(it){const all=[...it.querySelectorAll('.ck')];it.classList.toggle('done',all.every(c=>c.getAttribute('aria-checked')==='true'))}
     if(q){const all=[...q.querySelectorAll('.det .ck')];const c=q.querySelector('.cnt');if(c&&all.length)c.innerHTML=`${all.filter(x=>x.getAttribute('aria-checked')==='true').length}/${all.length}<br>detalles`}
-    save();header();if(q&&q.dataset.q===id)syncNext();return}
+    save();header();if(q&&q.dataset.q===id){syncNext();syncZone(id)}else if(!q&&!nc&&view!=='orden')setTimeout(refresh,0);return}
   if(t.dataset.open){const id=t.dataset.open;const was=st.open.has(id);was?st.open.delete(id):st.open.add(id);const card=t.closest('.q');const o=quests().find(x=>x.id===id);if(card&&o){
     const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
     const swap=()=>{const tmp=document.createElement('div');tmp.innerHTML=qcard(o);const nc=tmp.firstElementChild;card.replaceWith(nc);return nc};
