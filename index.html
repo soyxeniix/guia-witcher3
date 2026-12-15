@@ -318,6 +318,10 @@ a.wiki::after{content:"";position:absolute;inset:0;background:linear-gradient(11
 @media (prefers-reduced-motion:reduce){.anim .prog .b i,.view-in{animation:none}#bar i{transition:none!important}}
 </style>
 <style>
+.nflash{animation:nflash .45s ease-out}
+@keyframes nflash{from{opacity:.3;transform:translateY(-4px)}}
+</style>
+<style>
 #nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:#14120ff2;backdrop-filter:blur(8px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
 #nav button{height:64px;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--mute)}
 #nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
@@ -459,6 +463,7 @@ const LAND={'KAER MORHEN':'<path d="M0 60L28 26l14 12 26-28 24 30 14-10 18 16 22
 function land(z){const l=LAND[z];return l?`<svg class="land" viewBox="0 0 240 60" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">${l}</svg>`:''}
 function nextIdx(){let last=-1;D.orden.forEach((o,k)=>{if(o.t==='q'&&!o.any&&done.has(o.id))last=k});
   let i=D.orden.findIndex((o,k)=>k>last&&o.t==='q'&&!done.has(o.id));if(i<0)i=D.orden.findIndex(o=>o.t==='q'&&!done.has(o.id));return i}
+function syncNext(){const n=document.querySelector('.nextc');if(!n)return;const tmp=document.createElement('div');tmp.innerHTML=nextCard();const nn=tmp.firstElementChild;nn.classList.add('nflash');n.replaceWith(nn)}
 function nextCard(){const i=nextIdx();if(i<0)return `<div class="nextc"><small>Tu próxima misión</small><b class="nname">¡Completaste todas las misiones!</b></div>`;
   const o=D.orden[i];const cat=CATS[o.cat]||CATS.other;const lv=level(o.name);const [zn]=ZONES[o.zone]||[o.zone];
   const tv=o.tv||[];const tl=tv.length===3?`${TIVA}${tv[0]}/index.html#4/${tv[1]}/${tv[2]}/m=${tv[1]},${tv[2]}`:(tv[0]?`${TIVA}${tv[0]}/index.html`:'');
@@ -667,7 +672,7 @@ document.addEventListener('click',e=>{
     const d=t.closest('.det');if(d)d.classList.toggle('done',on);
     const it=t.closest('.item');if(it){const all=[...it.querySelectorAll('.ck')];it.classList.toggle('done',all.every(c=>c.getAttribute('aria-checked')==='true'))}
     if(q){const all=[...q.querySelectorAll('.det .ck')];const c=q.querySelector('.cnt');if(c&&all.length)c.innerHTML=`${all.filter(x=>x.getAttribute('aria-checked')==='true').length}/${all.length}<br>detalles`}
-    save();header();return}
+    save();header();if(q&&q.dataset.q===id)syncNext();return}
   if(t.dataset.open){const id=t.dataset.open;const was=st.open.has(id);was?st.open.delete(id):st.open.add(id);const card=t.closest('.q');const o=quests().find(x=>x.id===id);if(card&&o){
     const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
     const swap=()=>{const tmp=document.createElement('div');tmp.innerHTML=qcard(o);const nc=tmp.firstElementChild;card.replaceWith(nc);return nc};
