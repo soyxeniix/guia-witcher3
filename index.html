@@ -412,6 +412,36 @@ ul.who{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px;font-size:
 ul.who b{color:var(--ink)}
 </style>
 <style>
+.lockup{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:6px}
+.lockup img{margin:0!important}
+.lname{font:700 26px Cinzel,serif;letter-spacing:.06em;background:linear-gradient(180deg,#eef1f4,#b9c2cc 55%,#6e7c8c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.about .byname{font-size:13px;color:var(--mute);margin:0 0 10px}
+.pgsum{display:flex;align-items:center;gap:16px}
+.pgring{position:relative;flex:none;width:112px;height:112px;display:grid;place-items:center;text-align:center}
+.pgring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.pgring circle{fill:none;stroke-width:9}
+.pgring .rbg{stroke:#1d2126}
+.pgring .rfg{stroke:var(--gold);stroke-linecap:round;transition:stroke-dashoffset .8s ease}
+.pgring b{font:700 26px Cinzel,serif;color:var(--ink);line-height:1;margin-top:10px}
+.pgring span{font-size:13px;color:var(--mute);margin-top:-18px}
+.pgtxt h3{margin-bottom:4px}
+.pgtxt p{margin:0 0 4px;font-size:15px}
+.pgrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;width:100%;text-align:left;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;color:var(--ink);font-size:15px;font-weight:600;cursor:pointer}
+.pgrow .n{font-size:14px;color:var(--mute);font-weight:600}
+.pgrow .b{grid-column:1/-1;height:6px;border-radius:9px;background:#0f1114;overflow:hidden}
+.pgrow .b i{display:block;height:100%;background:var(--c)}
+.pgrow:active{transform:scale(.99)}
+.pglink{margin:0 0 12px;background:var(--card)}
+.bkstate{font-size:14px;font-weight:600;margin:0 0 10px;padding:8px 10px;border-radius:10px}
+.bkstate.ok{color:#a9d39a;background:#6fae5a14;border:1px solid #6fae5a33}
+.bkstate.warn{color:#f0b3ad;background:#c9332b14;border:1px solid #c9332b44}
+#bshare{margin-top:8px}
+.pgcode{margin-top:10px}
+.pgcode summary{cursor:pointer;color:var(--mute);font-size:14px}
+.pgcode textarea{margin-top:8px}
+.box.danger{border-color:#c9332b44}
+</style>
+<style>
 #nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:#101114f2;backdrop-filter:blur(8px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
 #nav button{height:64px;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--mute)}
 #nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
@@ -743,18 +773,29 @@ function vMapas(){
 function vNovedades(){
   return `<p class="small" style="margin:4px 2px 12px">${esc(D.corrIntro)}</p>`+D.corr.slice().reverse().map(c=>`<details class="box"><summary>${esc(c.name.split(' - ')[0])}</summary><p class="small">${esc(c.name)}</p>${c.items.map(i=>`<p style="font-size:15px">${esc(i.t.replace(/^-\s*/,''))}${i.l?` <a href="${url(i.l)}" target="_blank" rel="noopener">↗</a>`:''}</p>`).join('')}</details>`).join('');
 }
+function collectIds(o,set,out){if(Array.isArray(o))o.forEach(x=>collectIds(x,set,out));else if(o&&typeof o==='object'){for(const v of Object.values(o))collectIds(v,set,out)}else if(typeof o==='string'&&set.has(o))out.add(o);return out}
+function bkAgo(){let t=0;try{t=+localStorage.getItem('w3-bk-at')||0}catch(_){}if(!t)return null;const d=Math.floor((Date.now()-t)/864e5);return d<=0?'hoy':d===1?'ayer':`hace ${d} días`}
+function bkMark(){try{localStorage.setItem('w3-bk-at',String(Date.now()))}catch(_){}const s=document.getElementById('bkstate');if(s){s.className='bkstate ok';s.textContent='Última copia: hoy'}}
 function vProgreso(){
-  return `<div class="box"><h3>Tu progreso</h3><p class="small" id="where">${store==='cloud'?'Se guarda en tu cuenta de Claude y en este dispositivo: lo verás igual en el celular y en el PC.':'Se guarda en este navegador. Si cambias de celular o borras los datos del navegador, usa el código de abajo para no perderlo.'}</p>
-  ${bar('Misiones',quests().map(o=>o.id),'var(--acc)')}${bar('Todo lo marcable (misiones, detalles, cartas, equipo, alquimia y logros)',ids)}</div>
-  <div class="box"><h3>Copia de seguridad</h3><p class="small">Copia este código y guárdalo. Para recuperar tu progreso (o pasarlo a otro dispositivo) pégalo abajo en «Importar».</p><textarea id="exp" readonly>${encode()}</textarea><button class="btn alt" id="bcopy">Copiar código</button><div class="msg" id="mcopy"></div></div>
-  <div class="box"><h3>Importar progreso</h3><textarea id="imp" placeholder="Pega aquí tu código (empieza con W3-)"></textarea><button class="btn" id="bimp">Importar</button><div class="msg" id="mimp"></div></div>
-  <div class="box"><h3>Sonido</h3><p class="small">Toca un acorde de laúd con campana al completar una misión.</p><button class="btn alt" id="bsfx">${sndOn()?'Sonido activado · tocar para silenciar':'Sonido desactivado · tocar para activar'}</button></div>
-  <div class="box"><h3>Empezar de cero</h3><p class="small">Desmarca todo. Copia antes tu código por si acaso.</p><button class="btn alt" id="breset">Borrar mi progreso</button><div class="msg" id="mreset"></div></div>
-  <div class="box"><h3>Créditos</h3><p class="small">Guía original de u/TormundGiantsBane44 en Reddit (r/thewitcher3), traducida al español latino. Muchos detalles extra son de xLetalis; la lista de retos, de llamanthesky. Los enlaces de misiones llevan a la wiki de The Witcher en Fandom (en inglés) y los mapas son de tiva85 y MapGenie. Música de fondo: «The Old Tower Inn» de RandomMind (CC0).</p><p><a href="${url(D.support.l)}" target="_blank" rel="noopener">Apoyar al autor original ↗</a></p>
-  <p class="small">Para tenerla a mano en el celular: abre el menú del navegador y elige «Agregar a la pantalla de inicio».</p></div>`;
+  const all=new Set(ids),qs=quests().map(o=>o.id),qd=qs.filter(x=>done.has(x)).length,p=qs.length?Math.round(qd*100/qs.length):0,C=2*Math.PI*52;
+  const det=quests().flatMap(o=>o.det.map(d=>d.id).filter(Boolean));
+  const rows=[['Misiones','orden',qs,'var(--acc)'],['Detalles de misiones','orden',det],['Cartas de gwynt','gwynt',[...collectIds(D.gwynt,all,new Set())]],['Equipo de brujo','equipo',[...collectIds(D.equipo,all,new Set())]],['Alquimia','alquimia',[...collectIds(D.alquimia,all,new Set())]],['Logros','logros',[...collectIds(D.logros,all,new Set())]]];
+  const ago=bkAgo(),old=!ago||/días/.test(ago)&&parseInt(ago.replace(/\D/g,''))>7;
+  const share=navigator.share?'<button class="btn alt" id="bshare">Enviar a WhatsApp, notas…</button>':'';
+  return `<div class="box pgsum"><div class="pgring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="rbg" cx="60" cy="60" r="52"/><circle class="rfg" cx="60" cy="60" r="52" style="stroke-dasharray:${C.toFixed(2)};stroke-dashoffset:${(C*(1-p/100)).toFixed(2)}"/></svg><b>${p}%</b><span>misiones</span></div>
+  <div class="pgtxt"><h3>Tu avance</h3><p><b>${qd}</b> de ${qs.length} misiones completadas.</p><p class="small">${qs.length-qd?`Te faltan ${qs.length-qd}.`:'¡Completaste todas las misiones!'}</p></div></div>
+  <div class="box"><h3>Por sección</h3><p class="small">Toca una sección para ir a ella.</p>${rows.map(([l,v,list,c])=>{const n=list.length,k=list.filter(x=>done.has(x)).length;return `<button class="pgrow" data-go="${v}" style="--c:${c||'var(--gold)'}"><span>${l}</span><span class="n">${k}/${n}</span><span class="b"><i style="width:${n?k*100/n:0}%"></i></span></button>`}).join('')}</div>
+  <div class="box"><h3>Guarda tu avance</h3><p class="small" id="where">${store==='cloud'?'Se guarda en tu cuenta de Claude y en este dispositivo.':'Se guarda solo en este navegador. Si lo borras o cambias de celular, lo pierdes. Copia tu código y guárdalo en tus notas o envíatelo por WhatsApp.'}</p>
+  <p id="bkstate" class="bkstate ${old&&done.size?'warn':'ok'}">${ago?`Última copia: ${ago}`:'Todavía no has copiado tu código'}</p>
+  <button class="btn" id="bcopy">Copiar mi código</button>${share}<div class="msg" id="mcopy"></div>
+  <details class="pgcode"><summary>Ver el código</summary><textarea id="exp" readonly>${encode()}</textarea></details></div>
+  <div class="box"><h3>¿Cambiaste de celular o navegador?</h3><p class="small">Pega el código que guardaste para recuperar tu avance. Reemplaza lo que tengas marcado aquí.</p><textarea id="imp" placeholder="Pega aquí tu código (empieza con W3-)"></textarea><button class="btn" id="bimp">Recuperar mi avance</button><div class="msg" id="mimp"></div></div>
+  <div class="box"><h3>Sonido</h3><p class="small">Un acorde de laúd con campana al completar una misión.</p><button class="btn alt" id="bsfx">${sndOn()?'Sonido activado · tocar para silenciar':'Sonido desactivado · tocar para activar'}</button></div>
+  <div class="box danger"><h3>Empezar de cero</h3><p class="small">Desmarca todo en este dispositivo. Copia antes tu código por si acaso.</p><button class="btn alt" id="breset">Borrar mi progreso</button><div class="msg" id="mreset"></div></div>
+  <button class="pgrow pglink" data-go="acerca"><span>Créditos y quién hizo la guía</span><span class="n">Acerca de ›</span></button>`;
 }
 function vAcerca(){
-  return `<div class="box about"><img src="soyxenix.svg" alt="Logo de SoyXenix" width="132" height="127"><h3>SoyXenix</h3><p>Hice esta versión web de la guía y la traduje al español latino, para que sea más cómoda de consultar mientras juegas. La parte visual y la página se hicieron con ayuda de inteligencia artificial.</p><a class="alink" href="https://github.com/soyxeniix" target="_blank" rel="noopener">Mi GitHub ↗</a></div>
+  return `<div class="box about"><div class="lockup"><img src="soyxenix.svg" alt="" width="132" height="127"><span class="lname">Xenix</span></div><p>Hice esta versión web de la guía y la traduje al español latino, para que sea más cómoda de consultar mientras juegas. La parte visual y la página se hicieron con ayuda de inteligencia artificial.</p><a class="alink" href="https://github.com/soyxeniix" target="_blank" rel="noopener">Mi GitHub ↗</a></div>
   <div class="box"><h3>Quién hizo qué</h3><ul class="who"><li><b>Guía original:</b> ChrisRi (publicada en Reddit por u/TormundGiantsBane44)</li><li><b>Detalles extra:</b> xLetalis</li><li><b>Lista de retos:</b> llamanthesky</li><li><b>Mapas:</b> tiva85 y MapGenie</li><li><b>Enlaces de misiones:</b> wiki de The Witcher en Fandom</li><li><b>Música:</b> «The Old Tower Inn» de RandomMind (CC0)</li><li><b>Versión web y traducción:</b> SoyXenix</li></ul><a class="alink cof" href="${COFFEE}" target="_blank" rel="noopener">Invítale un café a ChrisRi ↗</a></div>
   <p class="small" style="margin:4px 2px 12px">The Witcher es una marca de CD PROJEKT RED. Este es un proyecto de fans sin fines de lucro.</p>`;
 }
@@ -829,7 +870,8 @@ document.addEventListener('click',e=>{
   if(t.dataset.v){if(t.dataset.v==='mas'){const s=$('#sheet');s.innerHTML=(canInstall()?`<button class="inst" data-install><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Instalar guía</button>`:'')+MORE.map(([k,l])=>`<button data-go="${k}">${esc(l)}</button>`).join('');s.classList.toggle('hide')}else go(t.dataset.v);return}
   if(t.dataset.go){go(t.dataset.go);return}
   if(t.id==='bsearch'){const b=$('#sbox');b.classList.toggle('hide');if(!b.classList.contains('hide'))$('#q').focus();else{$('#q').value='';render()}return}
-  if(t.id==='bcopy'){const v=$('#exp').value;$('#exp').select();(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>$('#mcopy').textContent='Código copiado.',()=>$('#mcopy').textContent='Mantén presionado el código y elige Copiar.');return}
+  if(t.id==='bcopy'){const v=$('#exp').value;$('#exp').select();(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>{$('#mcopy').textContent='Código copiado. Pégalo en tus notas o en un chat para guardarlo.';bkMark()},()=>$('#mcopy').textContent='Mantén presionado el código y elige Copiar.');return}
+  if(t.id==='bshare'){navigator.share({title:'Mi progreso · Guía Witcher 3',text:'Mi código de progreso de la Guía Witcher 3: '+encode()}).then(()=>{bkMark();$('#mcopy').textContent='Código enviado.'}).catch(()=>{});return}
   if(t.id==='bimp'){try{const s=decode($('#imp').value);if(!s.size)throw 0;done=s;save();$('#mimp').textContent=`Listo: se importaron ${s.size} casillas marcadas.`;header();setTimeout(()=>go('orden'),900)}catch(err){$('#mimp').textContent='Ese código no es válido. Revisa que lo hayas copiado completo.'}return}
   if(t.id==='breset'){if(t.dataset.sure){done=new Set();save();$('#mreset').textContent='Progreso borrado.';header();delete t.dataset.sure;t.textContent='Borrar mi progreso'}else{t.dataset.sure='1';t.textContent='Toca otra vez para confirmar';$('#mreset').textContent=''}return}
 });
