@@ -324,7 +324,28 @@ let k=0;try{k=(+localStorage.getItem('w3-bk-n')||0)+1;localStorage.setItem('w3-b
 if(k&&k%20===0)setTimeout(bkTip,2700);el.classList.remove('show');void el.offsetWidth;el.classList.add('show');clearTimeout(qdone.t);qdone.t=setTimeout(()=>el.classList.remove('show'),2600)}
 function bkTip(){let b=document.getElementById('bktip');if(!b){b=document.createElement('div');b.id='bktip';document.body.appendChild(b)}
 b.innerHTML=`<b>Guarda tu progreso</b><p>Llevas varias misiones nuevas. Copia tu código de respaldo para no perderlo si cambias de celular o se borran los datos del navegador.</p><div><button id="bkgo">Ir a copiar mi código</button><button id="bkx" class="x">Ahora no</button></div>`;b.classList.add('show')}
-document.addEventListener('click',e=>{if(e.target.id==='bkgo'){document.getElementById('bktip').classList.remove('show');location.hash='progreso'}else if(e.target.id==='bkx'){document.getElementById('bktip').classList.remove('show')}});
+document.addEventListener('click',e=>{if(e.target.id==='bsfx'){const n=!sndOn();try{localStorage.setItem('w3-sfx',n?'1':'0')}catch(_){}e.target.textContent=n?'Sonido activado · tocar para silenciar':'Sonido desactivado · tocar para activar';if(n)sfx('quest');return}
+if(e.target.id==='bkgo'){document.getElementById('bktip').classList.remove('show');location.hash='progreso'}else if(e.target.id==='bkx'){document.getElementById('bktip').classList.remove('show')}});
+/* ---------- sonido (sintetizado, original) ---------- */
+let AC=null,VERB=null;
+function sndOn(){try{return localStorage.getItem('w3-sfx')!=='0'}catch(_){return true}}
+function audio(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();
+  const len=AC.sampleRate*2.2,b=AC.createBuffer(2,len,AC.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}
+  VERB=AC.createConvolver();VERB.buffer=b;const wet=AC.createGain();wet.gain.value=.28;VERB.connect(wet).connect(AC.destination)}
+  if(AC.state==='suspended')AC.resume();return AC}
+function out(g){g.connect(AC.destination);g.connect(VERB)}
+function pluck(f,t,v=.18,dur=1.4){const o1=AC.createOscillator(),o2=AC.createOscillator(),fl=AC.createBiquadFilter(),g=AC.createGain();
+  o1.type='triangle';o2.type='sawtooth';o1.frequency.value=f;o2.frequency.value=f*1.003;fl.type='lowpass';fl.Q.value=2;
+  fl.frequency.setValueAtTime(f*7,t);fl.frequency.exponentialRampToValueAtTime(f*1.4,t+.35);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+  const m=AC.createGain();m.gain.value=.35;o2.connect(m).connect(fl);o1.connect(fl);fl.connect(g);out(g);o1.start(t);o2.start(t);o1.stop(t+dur);o2.stop(t+dur)}
+function bell(f,t,v=.09,dur=2.6){[[1,1],[2.76,.45],[5.4,.22],[8.93,.1]].forEach(([r,a])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f*r;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*a,t+.004);g.gain.exponentialRampToValueAtTime(.0006,t+dur/r**.5);o.connect(g);out(g);o.start(t);o.stop(t+dur)})}
+function drum(t,v=.5){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(42,t+.35);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g);out(g);o.start(t);o.stop(t+.65)}
+function sfx(k){if(!sndOn())return;const a=audio();if(!a)return;const t=a.currentTime+.02;
+  if(k==='quest'){drum(t);[146.83,220,293.66,349.23,440].forEach((f,i)=>pluck(f,t+.05+i*.075,.16,1.8));pluck(587.33,t+.48,.12,2.2);bell(587.33,t+.48)}
+  else{pluck(392,t,.11,.7);pluck(587.33,t+.06,.08,.9)}}
 /* ---------- progreso ---------- */
 function encode(){const b=new Uint8Array(Math.ceil(ids.length/8));ids.forEach((k,i)=>{if(done.has(k))b[i>>3]|=1<<(i&7)});let s='';b.forEach(x=>s+=String.fromCharCode(x));return 'W3-'+btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function decode(code){code=String(code).trim().replace(/^W3-/,'').replace(/-/g,'+').replace(/_/g,'/');while(code.length%4)code+='=';const s=atob(code);const out=new Set();ids.forEach((k,i)=>{const by=s.charCodeAt(i>>3);if(by&(1<<(i&7)))out.add(k)});return out}
@@ -465,6 +486,7 @@ function vProgreso(){
   ${bar('Misiones',quests().map(o=>o.id),'var(--acc)')}${bar('Todo lo marcable (misiones, detalles, cartas, equipo, alquimia y logros)',ids)}</div>
   <div class="box"><h3>Copia de seguridad</h3><p class="small">Copia este código y guárdalo. Para recuperar tu progreso (o pasarlo a otro dispositivo) pégalo abajo en «Importar».</p><textarea id="exp" readonly>${encode()}</textarea><button class="btn alt" id="bcopy">Copiar código</button><div class="msg" id="mcopy"></div></div>
   <div class="box"><h3>Importar progreso</h3><textarea id="imp" placeholder="Pega aquí tu código (empieza con W3-)"></textarea><button class="btn" id="bimp">Importar</button><div class="msg" id="mimp"></div></div>
+  <div class="box"><h3>Sonido</h3><p class="small">Toca un acorde de laúd con campana al completar una misión.</p><button class="btn alt" id="bsfx">${sndOn()?'Sonido activado · tocar para silenciar':'Sonido desactivado · tocar para activar'}</button></div>
   <div class="box"><h3>Empezar de cero</h3><p class="small">Desmarca todo. Copia antes tu código por si acaso.</p><button class="btn alt" id="breset">Borrar mi progreso</button><div class="msg" id="mreset"></div></div>
   <div class="box"><h3>Créditos</h3><p class="small">Guía original de u/TormundGiantsBane44 en Reddit (r/thewitcher3), traducida al español latino. Muchos detalles extra son de xLetalis; la lista de retos, de llamanthesky. Los enlaces de misiones llevan a la wiki de The Witcher en Fandom (en inglés) y los mapas son de tiva85 y MapGenie.</p><p><a href="${url(D.support.l)}" target="_blank" rel="noopener">Apoyar al autor original ↗</a></p>
   <p class="small">Para usarla como app: en el celular abre el menú del navegador y elige «Agregar a la pantalla de inicio».</p></div>`;
@@ -506,7 +528,8 @@ function go(v){if(!VIEWS[v])v='orden';view=v;st.limit=80;$('#sheet').classList.a
 document.addEventListener('click',e=>{
   const t=e.target.closest('button,[data-open]');if(!t)return;
   if(t.classList.contains('ck')){const id=t.dataset.id;if(done.has(id))done.delete(id);else done.add(id);const on=done.has(id);t.setAttribute('aria-checked',on);
-    const q=t.closest('.q');if(q&&q.dataset.q===id){q.classList.toggle('done',on);if(on){const o=quests().find(x=>x.id===id);qdone(o?bare(o.name):'')}}
+    const q=t.closest('.q');if(q&&q.dataset.q===id){q.classList.toggle('done',on);if(on){const o=quests().find(x=>x.id===id);qdone(o?bare(o.name):'');sfx('quest')}}
+    if(on&&!(q&&q.dataset.q===id))sfx('tick');
     const d=t.closest('.det');if(d)d.classList.toggle('done',on);
     const it=t.closest('.item');if(it){const all=[...it.querySelectorAll('.ck')];it.classList.toggle('done',all.every(c=>c.getAttribute('aria-checked')==='true'))}
     if(q){const all=[...q.querySelectorAll('.det .ck')];const c=q.querySelector('.cnt');if(c&&all.length)c.innerHTML=`${all.filter(x=>x.getAttribute('aria-checked')==='true').length}/${all.length}<br>detalles`}
