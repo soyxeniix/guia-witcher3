@@ -37,6 +37,7 @@ Navegador ──► GitHub Pages ──► index.html + data.json + musica.mp3
 | `icon-*.png` | Íconos de la guía instalada (180 px para iPhone, 192 y 512 px para Android y computador). |
 | `musica.mp3` | Música de fondo (CC0). Solo se descarga si alguien la activa. |
 | `captura.jpg` | La imagen de este README. |
+| `soyxenix.svg` | Logo de SoyXenix, en la sección «Acerca de». |
 | `thumb.png` | Miniatura de la página. |
 | `.nojekyll` | Le dice a GitHub Pages que sirva los archivos tal cual, sin procesarlos. |
 
@@ -110,7 +111,7 @@ GitHub Pages publica la rama `main` desde la raíz del repositorio. Cada cambio 
 ## Créditos
 - Guía original: **ChrisRi** (publicada en Reddit por u/TormundGiantsBane44), con detalles extra de **xLetalis**. Si te sirve, [invítale un café a ChrisRi](https://buymeacoffee.com/ChrisRi).
 - [Hoja original en inglés](https://docs.google.com/spreadsheets/d/12H5lZC6vLFj0JToLSD2ZE7EcMN6MrmltL9SM_G6EUNU/edit?usp=sharing)
-- Traducción al español latino y versión web: soyxeniix. La parte visual y la página se hicieron con ayuda de inteligencia artificial.
+- Traducción al español latino y versión web: **SoyXenix** ([soyxeniix en GitHub](https://github.com/soyxeniix)). La parte visual y la página se hicieron con ayuda de inteligencia artificial.
 - Música de fondo: «The Old Tower Inn» de RandomMind ([OpenGameArt](https://opengameart.org/content/medieval-the-old-tower-inn), licencia CC0).
 
 The Witcher es una marca de CD PROJEKT RED. Este es un proyecto de fans sin fines de lucro.

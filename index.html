@@ -399,6 +399,19 @@ a.wiki::after{animation-duration:9s!important}
 #inst .ishare{display:inline-block;width:18px;height:18px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <style>
+.credit p.by{font-size:13px;color:var(--mute);margin:-4px 0 10px}
+.credit p.by a{display:inline;height:auto;padding:0;border-radius:0;background:none;color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.about{text-align:center;padding-top:22px}
+.about img{display:block;margin:0 auto 10px;width:132px;height:auto;filter:drop-shadow(0 6px 16px #000a)}
+.about h3{font:700 24px Cinzel,serif;color:#e6e9ec;margin-bottom:8px;justify-content:center;text-align:center}
+.about h3::before{display:none!important}
+.about p{font-size:15px;color:#dadee3;line-height:1.5;margin:0 0 14px}
+.alink{display:inline-flex;align-items:center;justify-content:center;height:42px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-weight:700;text-decoration:none}
+.alink.cof{background:#ffdd00;color:#1b1608;border-color:#ffdd00;margin-top:4px}
+ul.who{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px;font-size:15px;color:#dadee3;line-height:1.45}
+ul.who b{color:var(--ink)}
+</style>
+<style>
 #nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:#101114f2;backdrop-filter:blur(8px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
 #nav button{height:64px;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--mute)}
 #nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
@@ -504,7 +517,7 @@ return h+`</div><div class="gfoot"><a href="${url(g.w)}" target="_blank" rel="no
 const ORIG='https://docs.google.com/spreadsheets/d/12H5lZC6vLFj0JToLSD2ZE7EcMN6MrmltL9SM_G6EUNU/edit?usp=sharing';
 const COFFEE='https://buymeacoffee.com/ChrisRi';
 const REDDIT='https://www.reddit.com/r/thewitcher3/s/4WYaeVWi56';
-function creditHTML(x){return `<div class="credit">${x?'<button class="x" id="cx" aria-label="Ocultar">×</button>':''}<h3>Esta guía es obra de ChrisRi</h3><p>El orden de las misiones, los niveles y todos los consejos son trabajo de <b>ChrisRi</b> (publicado en Reddit por u/TormundGiantsBane44), con muchos detalles extra de <b>xLetalis</b>. Esta guía web solo es una forma más cómoda de consultarla, traducida al español latino. Si te sirve, apoya al creador.</p><div class="row"><a class="cof" href="${COFFEE}" target="_blank" rel="noopener">Invítale un café a ChrisRi</a><a class="org" href="${ORIG}" target="_blank" rel="noopener">Guía original</a><a class="org" href="${REDDIT}" target="_blank" rel="noopener">Publicación en Reddit</a></div></div>`}
+function creditHTML(x){return `<div class="credit">${x?'<button class="x" id="cx" aria-label="Ocultar">×</button>':''}<h3>Esta guía es obra de ChrisRi</h3><p>El orden de las misiones, los niveles y todos los consejos son trabajo de <b>ChrisRi</b> (publicado en Reddit por u/TormundGiantsBane44), con muchos detalles extra de <b>xLetalis</b>. Esta guía web solo es una forma más cómoda de consultarla, traducida al español latino. Si te sirve, apoya al creador.</p><p class="by">Versión web y traducción: <a href="https://github.com/soyxeniix" target="_blank" rel="noopener">SoyXenix</a></p><div class="row"><a class="cof" href="${COFFEE}" target="_blank" rel="noopener">Invítale un café a ChrisRi</a><a class="org" href="${ORIG}" target="_blank" rel="noopener">Guía original</a><a class="org" href="${REDDIT}" target="_blank" rel="noopener">Publicación en Reddit</a></div></div>`}
 
 function qdone(n){const r=document.querySelector('#top .row');if(r){r.classList.remove('vib');void r.offsetWidth;r.classList.add('vib')}
 let el=document.getElementById('qtoast');if(!el){el=document.createElement('div');el.id='qtoast';el.setAttribute('role','status');document.body.appendChild(el)}
@@ -740,6 +753,11 @@ function vProgreso(){
   <div class="box"><h3>Créditos</h3><p class="small">Guía original de u/TormundGiantsBane44 en Reddit (r/thewitcher3), traducida al español latino. Muchos detalles extra son de xLetalis; la lista de retos, de llamanthesky. Los enlaces de misiones llevan a la wiki de The Witcher en Fandom (en inglés) y los mapas son de tiva85 y MapGenie. Música de fondo: «The Old Tower Inn» de RandomMind (CC0).</p><p><a href="${url(D.support.l)}" target="_blank" rel="noopener">Apoyar al autor original ↗</a></p>
   <p class="small">Para tenerla a mano en el celular: abre el menú del navegador y elige «Agregar a la pantalla de inicio».</p></div>`;
 }
+function vAcerca(){
+  return `<div class="box about"><img src="soyxenix.svg" alt="Logo de SoyXenix" width="132" height="127"><h3>SoyXenix</h3><p>Hice esta versión web de la guía y la traduje al español latino, para que sea más cómoda de consultar mientras juegas. La parte visual y la página se hicieron con ayuda de inteligencia artificial.</p><a class="alink" href="https://github.com/soyxeniix" target="_blank" rel="noopener">Mi GitHub ↗</a></div>
+  <div class="box"><h3>Quién hizo qué</h3><ul class="who"><li><b>Guía original:</b> ChrisRi (publicada en Reddit por u/TormundGiantsBane44)</li><li><b>Detalles extra:</b> xLetalis</li><li><b>Lista de retos:</b> llamanthesky</li><li><b>Mapas:</b> tiva85 y MapGenie</li><li><b>Enlaces de misiones:</b> wiki de The Witcher en Fandom</li><li><b>Música:</b> «The Old Tower Inn» de RandomMind (CC0)</li><li><b>Versión web y traducción:</b> SoyXenix</li></ul><a class="alink cof" href="${COFFEE}" target="_blank" rel="noopener">Invítale un café a ChrisRi ↗</a></div>
+  <p class="small" style="margin:4px 2px 12px">The Witcher es una marca de CD PROJEKT RED. Este es un proyecto de fans sin fines de lucro.</p>`;
+}
 function vBuscar(q){
   q=q.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   const n=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
@@ -755,9 +773,9 @@ function vBuscar(q){
   return h;
 }
 
-const VIEWS={orden:vOrden,regiones:vRegiones,gwynt:vGwynt,equipo:vEquipo,alquimia:vAlquimia,logros:vLogros,retos:vRetos,mapas:vMapas,novedades:vNovedades,progreso:vProgreso};
-const MORE=[['alquimia','Alquimia'],['logros','Logros'],['retos','Retos'],['mapas','Mapas'],['novedades','Novedades de la guía'],['progreso','Progreso y copia']];
-const TITLES={orden:'Orden óptimo de misiones',regiones:'Progreso por región',gwynt:'Cartas de gwynt',equipo:'Equipo de brujo',alquimia:'Alquimia',logros:'Logros',retos:'Retos',mapas:'Mapas',novedades:'Novedades de la guía',progreso:'Progreso y copia'};
+const VIEWS={orden:vOrden,regiones:vRegiones,gwynt:vGwynt,equipo:vEquipo,alquimia:vAlquimia,logros:vLogros,retos:vRetos,mapas:vMapas,novedades:vNovedades,progreso:vProgreso,acerca:vAcerca};
+const MORE=[['alquimia','Alquimia'],['logros','Logros'],['retos','Retos'],['mapas','Mapas'],['novedades','Novedades de la guía'],['progreso','Progreso y copia'],['acerca','Acerca de']];
+const TITLES={acerca:'Acerca de',orden:'Orden óptimo de misiones',regiones:'Progreso por región',gwynt:'Cartas de gwynt',equipo:'Equipo de brujo',alquimia:'Alquimia',logros:'Logros',retos:'Retos',mapas:'Mapas',novedades:'Novedades de la guía',progreso:'Progreso y copia'};
 
 function header(){
   const qs=quests().map(o=>o.id);const p=pct(qs);
