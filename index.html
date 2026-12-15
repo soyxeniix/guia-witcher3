@@ -443,6 +443,50 @@ ul.who b{color:var(--ink)}
 .box.danger{border-color:#c9332b44}
 </style>
 <style>
+/* tarjeta: casilla + icono juntos, contador bajo el nombre */
+.qh{gap:4px;padding:6px 8px 6px 2px}
+.qt b .cico{display:inline-grid;width:24px;height:24px;border-radius:7px;vertical-align:-5px;margin-right:7px}
+.qt b .cico svg{width:15px;height:15px}
+.q.done .qt b .cico{opacity:.55}
+.meta .tag.dcnt{color:var(--mute);background:transparent;border-color:var(--line)}
+/* botón flotante oculto con una misión abierta */
+body:has(.q.open) #fab{opacity:0!important;pointer-events:none!important;transform:scale(.6)!important}
+/* cuerpo de la misión */
+.qb{padding:6px 10px 12px 10px}
+.acts{padding:4px 0 6px}
+.acts a svg{width:16px;height:16px;margin-right:7px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dhead{font:700 15px Cinzel,serif;color:#dbe0e6;margin:16px 0 4px;letter-spacing:.02em}
+.det{display:block;position:relative;border-left:2px solid color-mix(in srgb,var(--z) 30%,transparent);padding-left:14px;margin-left:4px}
+.det::before{content:"";position:absolute;left:-5px;top:16px;width:8px;height:8px;transform:rotate(45deg);background:#0f1114;border:1.5px solid color-mix(in srgb,var(--z) 70%,#8996a6)}
+.det p{margin:8px 0;color:#ccd2d9}
+.wfoot{margin-top:12px;display:flex;align-items:center;justify-content:flex-end;gap:10px}
+.wfoot span{flex:1;font-size:13px;color:#7d8894;line-height:1.35}
+.wsmall{display:inline-flex;align-items:center;height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:#15191d;color:var(--mute);font-size:13px;font-weight:600;text-decoration:none}
+.gload{color:var(--mute);font-size:14px;margin:10px 2px}
+/* resumen */
+.guia{margin:8px 0 2px;border:1px solid #2c333b;border-radius:12px;background:#121519;overflow:hidden}
+.ghead{display:flex;align-items:center;gap:8px;margin:0;padding:10px 12px;font:700 15px Cinzel,serif;color:#dbe0e6;background:linear-gradient(90deg,#1d2329,#121519)}
+.ghead svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gmeta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:0;padding:10px 12px;font-size:14px;border-bottom:1px solid var(--line);line-height:1.4}
+.gmeta dt{color:var(--mute)}.gmeta dd{margin:0;color:#dadee3}
+.gbody{padding:2px 12px 6px;font-size:15px;line-height:1.6;color:#d8dde3}
+.gbody>p:first-child{margin-top:10px}
+.gbody details{border-top:1px solid var(--line);margin:0 -12px;padding:0 12px}
+.gbody details:first-of-type{border-top:0}
+.gbody>p+details{border-top:1px solid var(--line)}
+.gbody summary{cursor:pointer;list-style:none;display:flex;align-items:center;min-height:46px;font:700 15px Cinzel,serif;color:#e6e9ec}
+.gbody summary::-webkit-details-marker{display:none}
+.gbody summary::after{content:"+";margin-left:auto;color:var(--mute);font-size:22px;font-family:"Source Sans 3",sans-serif}
+.gbody details[open]>summary::after{content:"–"}
+.gbody h5{font:700 14px "Source Sans 3",sans-serif;color:#c9d1d9;text-transform:uppercase;letter-spacing:.06em;margin:14px 0 4px}
+.gbody ul,.gbody ol{margin:2px 0 10px;padding-left:18px}
+.gbody li{margin:5px 0}
+.gbody li::marker{color:#6e7c8c}
+.gbody p{margin:8px 0}
+.gbody b{color:#eef1f4}
+.gwarn{background:#2a1414;border:1px solid #6a2a24;border-left:4px solid var(--acc);border-radius:8px;padding:8px 10px;margin:10px 0;color:#f3d8d0}
+</style>
+<style>
 #nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:#101114f2;backdrop-filter:blur(8px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
 #nav button{height:64px;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--mute)}
 #nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
@@ -519,32 +563,6 @@ const FAC={'REINOS DEL NORTE':['#6b9be0','#13213a','<path d="M12 3 4 6v6c0 5 3.5
 'SKELLIGE':['#4fc0bc','#0d2627','<path d="M12 3v14M7 8h10"/><path d="M4 15c2 4 5 6 8 6s6-2 8-6"/>'],
 'NEUTRALES':['#c8c0b2','#222','<path d="M12 3l2.6 5.6L20 9.5l-4 4 1 5.8L12 16.6 7 19.3l1-5.8-4-4 5.4-.9z"/>']};
 const SCH=[['olvidad','#9aa7b5','L'],['Oso','#c8925a','O'],['Gato','#5cc7b4','G'],['Grifo','#6fa0e6','G'],['Víbora','#7fbf5e','V'],['Mantícora','#c962a3','M'],['Lobo','#aebfd0','L']];
-function md(src){const L=src.split('\n');let h='',st=[],inC=false,code=[];
-const inl=t=>esc(t).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>');
-const close=n=>{while(st.length>n){h+='</li></'+st.pop()+'>'}};
-for(const raw of L){
-  if(raw.trim().startsWith('```')){if(inC){h+='<pre><code>'+esc(code.join('\n'))+'</code></pre>';code=[];inC=false}else inC=true;continue}
-  if(inC){code.push(raw);continue}
-  const m=raw.match(/^(\s*)(-|\d+\.)\s+(.*)$/);
-  if(m){const lv=Math.floor(m[1].length/2),t=/\d/.test(m[2])?'ol':'ul';
-    if(st.length>lv+1)close(lv+1);
-    if(st.length===lv+1)h+='</li><li>'+inl(m[3]);
-    else{while(st.length<lv+1){h+='<'+t+'><li>';st.push(t)}h+=inl(m[3])}
-    continue}
-  if(!raw.trim())continue;
-  if(/^\s+\S/.test(raw)&&st.length){h+='<br>'+inl(raw.trim());continue}
-  close(0);
-  if(/^#### /.test(raw))h+='<h4>'+inl(raw.slice(5))+'</h4>';
-  else if(/^> /.test(raw))h+='<div class="gwarn">'+inl(raw.slice(2))+'</div>';
-  else h+='<p>'+inl(raw)+'</p>';
-}
-close(0);if(inC)h+='<pre><code>'+esc(code.join('\n'))+'</code></pre>';return h}
-const GLAB={tipo:'Tipo',region:'Región',nivel:'Nivel recomendado',recompensa:'Recompensa',lugares:'Lugares',anterior:'Misión anterior',siguiente:'Desbloquea',limite:'Se pierde al empezar',enemigos:'Enemigos'};
-function guideHTML(g){const m=g.m||{};let h='<div class="guia"><header><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7"/></svg>Guía de la misión</header>';
-const ks=Object.keys(GLAB).filter(k=>m[k]);if(ks.length)h+='<dl class="gmeta">'+ks.map(k=>`<dt>${GLAB[k]}</dt><dd>${esc(m[k])}</dd>`).join('')+'</dl>';
-const parts=g.b.split(/^### /m);h+='<div class="gbody">'+md(parts[0]);
-parts.slice(1).forEach(p=>{const i=p.indexOf('\n');const t=i<0?p:p.slice(0,i);const r=i<0?'':p.slice(i+1);h+=`<details${/^Recorrido/.test(t)?' open':''}><summary>${esc(t)}</summary>${md(r)}</details>`});
-return h+`</div><div class="gfoot"><a href="${url(g.w)}" target="_blank" rel="noopener">Ver esta misión en la Witcher Wiki ↗</a><span>Información basada en la Witcher Wiki (Fandom, licencia CC BY-SA), escrita en español latino.</span></div></div>`}
 const ORIG='https://docs.google.com/spreadsheets/d/12H5lZC6vLFj0JToLSD2ZE7EcMN6MrmltL9SM_G6EUNU/edit?usp=sharing';
 const COFFEE='https://buymeacoffee.com/ChrisRi';
 const REDDIT='https://www.reddit.com/r/thewitcher3/s/4WYaeVWi56';
@@ -670,20 +688,54 @@ function quests(){return D.orden.filter(o=>o.t==='q')}
 function pct(list){const n=list.length;if(!n)return 0;return Math.round(list.filter(k=>done.has(k)).length*100/n)}
 function bar(label,list,c){const n=list.length,k=list.filter(x=>done.has(x)).length;return `<div class="prog" style="--c:${c||'var(--gold)'}"><span>${esc(label)}</span><span>${k}/${n}</span><div class="b"><i style="width:${n?k*100/n:0}%"></i></div></div>`}
 
+const MAPI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>';
 function qcard(o){
   const full=!!$('#q').value.trim()||view!=='orden';
   const [zn,zk]=ZONES[o.zone]||[o.zone,''];const cat=CATS[o.cat]||CATS.other;const lv=level(o.name);const open=st.open.has(o.id);
-  const dn=o.det.filter(d=>d.id);const dd=dn.filter(d=>done.has(d.id)).length;
-  let h=`<div class="q${done.has(o.id)?' done':''}${open?' open':''}" style="--c:${cat[1]};--z:${(ZTH[o.zone]||['#d4a84b'])[0]}" data-q="${o.id}"><div class="qh">${ck(o.id,bare(o.name))}${cico(o.cat,cat[0])}<div class="qt" data-open="${o.id}"><b>${esc(bare(o.name))}</b><div class="meta">${lv?`<span class="tag lv">Nivel ${lv}</span>`:''}${full?`<span class="tag">${esc(cat[0])}</span><span class="tag">${esc(zn)}</span>`:''}${o.any?'<span class="tag">Cuando quieras</span>':''}${o.miss?'<span class="tag miss">Se puede perder</span>':''}</div>${o.miss?`<div class="mline"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></svg>${esc(o.miss)}</div>`:''}</div>${o.det.length?`<div class="cnt">${dd}/${dn.length}<br>detalles</div>`:''}</div>`;
+  const nd=o.det.length;
+  let h=`<div class="q${done.has(o.id)?' done':''}${open?' open':''}" style="--c:${cat[1]};--z:${(ZTH[o.zone]||['#8996a6'])[0]}" data-q="${o.id}"><div class="qh">${ck(o.id,bare(o.name))}<div class="qt" data-open="${o.id}"><b>${cico(o.cat,cat[0])}${esc(bare(o.name))}</b><div class="meta">${lv?`<span class="tag lv">Nivel ${lv}</span>`:''}${full?`<span class="tag">${esc(cat[0])}</span><span class="tag">${esc(zn)}</span>`:''}${o.any?'<span class="tag">Cuando quieras</span>':''}${o.miss?'<span class="tag miss">Se puede perder</span>':''}${nd?`<span class="tag dcnt">${nd===1?'1 detalle extra':nd+' detalles extras'}</span>`:''}</div>${o.miss?`<div class="mline"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></svg>${esc(o.miss)}</div>`:''}</div></div>`;
   if(open){
     const tv=o.tv||[];const tl=tv.length===3?`${TIVA}${tv[0]}/index.html#4/${tv[1]}/${tv[2]}/m=${tv[1]},${tv[2]}`:(tv[0]?`${TIVA}${tv[0]}/index.html`:'');
     const mg=o.mg||[];const ml=mg[0]?MG+mg[0]+(mg[1]?'?search='+encodeURIComponent(mg[1]):''):'';
-    h+=`<div class="qb">${o.wiki?`<a class="wiki" href="${url(o.wiki)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7M8 11h5"/></svg><span><b>Ver esta misión en la Witcher Wiki</b><small>Recorrido completo, decisiones, finales y recompensas</small></span><i>↗</i></a>`:''}<div class="acts">${tl?`<a href="${esc(tl)}" target="_blank" rel="noopener">${tv.length===3?'Ubicación (tiva85)':'Mapa de la zona (tiva85)'}</a>`:''}${ml?`<a href="${esc(ml)}" target="_blank" rel="noopener">MapGenie</a>`:''}</div>`;
-    h+=o.det.map(d=>`<div class="det${d.id&&done.has(d.id)?' done':''}" data-d="${d.id||''}">${ck(d.id,'Detalle visto')}<p>${rich(d.text.replace(/^-\s*/,''))}${d.link?`<br><a class="lk" href="${url(d.link)}" target="_blank" rel="noopener">${/youtu/.test(d.link)?'Ver video':'Abrir enlace'} ↗</a>`:''}</p></div>`).join('');
+    h+=`<div class="qb">${tl||ml?`<div class="acts">${tl?`<a href="${esc(tl)}" target="_blank" rel="noopener">${MAPI}${tv.length===3?'Ubicación (tiva85)':'Mapa de la zona (tiva85)'}</a>`:''}${ml?`<a href="${esc(ml)}" target="_blank" rel="noopener">${MAPI}MapGenie</a>`:''}</div>`:''}`;
+    h+=guideSlot(o);
+    if(nd)h+=`<h4 class="dhead">Detalles extras</h4>`+o.det.map(d=>`<div class="det"><p>${rich(d.text.replace(/^-\s*/,''))}${d.link?`<br><a class="lk" href="${url(d.link)}" target="_blank" rel="noopener">${/youtu/.test(d.link)?'Ver video':'Abrir enlace'} ↗</a>`:''}</p></div>`).join('');
+    if(o.wiki)h+=`<div class="wfoot">${gfile(o)?'<span>Resumen basado en la Witcher Wiki (Fandom, CC BY-SA).</span>':''}<a class="wsmall" href="${url(o.wiki)}" target="_blank" rel="noopener">Ver en la Witcher Wiki ↗</a></div>`;
     h+='</div>';
   }
   return h+'</div>';
 }
+/* ---------- resúmenes de misiones ---------- */
+let GQ=null;const GC={};const GL={};
+function gfile(o){return GQ&&GQ[o.id]}
+function guideSlot(o){const f=gfile(o);if(!f)return GQ?'':'<div class="gslot" data-gid="'+o.id+'"></div>';if(GC[f])return guideHTML(GC[f]);loadGuide(f,o.id);return `<div class="gslot" data-gid="${o.id}"><p class="gload">Cargando resumen…</p></div>`}
+function loadGuide(f,id){if(GL[f])return;GL[f]=1;fetch('g/'+f+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(g=>{GC[f]=g;fillSlots()}).catch(()=>{GL[f]=0;document.querySelectorAll(`.gslot[data-gid="${id}"]`).forEach(s=>s.innerHTML='<p class="gload">No se pudo cargar el resumen. Revisa tu conexión.</p>')})}
+function fillSlots(){document.querySelectorAll('.gslot').forEach(s=>{const o=quests().find(x=>x.id===s.dataset.gid);if(!o)return;const f=gfile(o);if(!GQ){return}if(!f){s.remove();return}if(GC[f])s.outerHTML=guideHTML(GC[f]);else loadGuide(f,o.id)})}
+fetch('g/q.json').then(r=>r.ok?r.json():{}).then(q=>{GQ=q||{};fillSlots()}).catch(()=>{GQ={};fillSlots()});
+function md(src){const L=src.split('\n');let h='',st=[];
+const inl=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>');
+const close=n=>{while(st.length>n){h+='</li></'+st.pop()+'>'}};
+for(const raw of L){
+  const m=raw.match(/^(\s*)(-|\d+\.)\s+(.*)$/);
+  if(m){const lv=Math.floor(m[1].length/2),t=/\d/.test(m[2])?'ol':'ul';
+    if(st.length>lv+1)close(lv+1);
+    if(st.length===lv+1)h+='</li><li>'+inl(m[3]);
+    else{while(st.length<lv+1){h+='<'+t+'><li>';st.push(t)}h+=inl(m[3])}
+    continue}
+  if(!raw.trim())continue;
+  if(/^\s+\S/.test(raw)&&st.length){h+='<br>'+inl(raw.trim());continue}
+  close(0);
+  if(/^#### /.test(raw))h+='<h5>'+inl(raw.slice(5))+'</h5>';
+  else if(/^> /.test(raw))h+='<div class="gwarn">'+inl(raw.slice(2))+'</div>';
+  else h+='<p>'+inl(raw)+'</p>';
+}
+close(0);return h}
+const GLAB={recompensa:'Recompensa',lugares:'Lugares',enemigos:'Enemigos',anterior:'Misión anterior',siguiente:'Desbloquea',limite:'Se pierde al empezar'};
+function guideHTML(g){const m=g.m||{};let h='<section class="guia"><h4 class="ghead"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7M8 11h5"/></svg>Resumen de la misión</h4>';
+  const ks=Object.keys(GLAB).filter(k=>m[k]);if(ks.length)h+='<dl class="gmeta">'+ks.map(k=>`<dt>${GLAB[k]}</dt><dd>${esc(m[k])}</dd>`).join('')+'</dl>';
+  const parts=g.b.split(/^### /m);h+='<div class="gbody">'+md(parts[0]);
+  parts.slice(1).forEach(p=>{const i=p.indexOf('\n');const t=i<0?p:p.slice(0,i);const r=i<0?'':p.slice(i+1);h+=`<details${/^Recorrido/.test(t)?' open':''}><summary>${esc(t)}</summary>${md(r)}</details>`});
+  return h+'</div></section>'}
 
 /* ---------- vistas ---------- */
 function vOrden(){
@@ -779,8 +831,7 @@ function bkAgo(){let t=0;try{t=+localStorage.getItem('w3-bk-at')||0}catch(_){}if
 function bkMark(){try{localStorage.setItem('w3-bk-at',String(Date.now()))}catch(_){}const s=document.getElementById('bkstate');if(s){s.className='bkstate ok';s.textContent='Última copia: hoy'}}
 function vProgreso(){
   const all=new Set(ids),qs=quests().map(o=>o.id),qd=qs.filter(x=>done.has(x)).length,p=qs.length?Math.round(qd*100/qs.length):0,C=2*Math.PI*52;
-  const det=quests().flatMap(o=>o.det.map(d=>d.id).filter(Boolean));
-  const rows=[['Misiones','orden',qs,'var(--acc)'],['Detalles de misiones','orden',det],['Cartas de gwynt','gwynt',[...collectIds(D.gwynt,all,new Set())]],['Equipo de brujo','equipo',[...collectIds(D.equipo,all,new Set())]],['Alquimia','alquimia',[...collectIds(D.alquimia,all,new Set())]],['Logros','logros',[...collectIds(D.logros,all,new Set())]]];
+  const rows=[['Misiones','orden',qs,'var(--acc)'],['Cartas de gwynt','gwynt',[...collectIds(D.gwynt,all,new Set())]],['Equipo de brujo','equipo',[...collectIds(D.equipo,all,new Set())]],['Alquimia','alquimia',[...collectIds(D.alquimia,all,new Set())]],['Logros','logros',[...collectIds(D.logros,all,new Set())]]];
   const ago=bkAgo(),old=!ago||/días/.test(ago)&&parseInt(ago.replace(/\D/g,''))>7;
   const share=navigator.share?'<button class="btn alt" id="bshare">Enviar a WhatsApp, notas…</button>':'';
   return `<div class="box pgsum"><div class="pgring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="rbg" cx="60" cy="60" r="52"/><circle class="rfg" cx="60" cy="60" r="52" style="stroke-dasharray:${C.toFixed(2)};stroke-dashoffset:${(C*(1-p/100)).toFixed(2)}"/></svg><b>${p}%</b><span>misiones</span></div>
