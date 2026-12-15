@@ -14,5 +14,6 @@ Orden óptimo de misiones de **The Witcher 3: Wild Hunt** (juego base, Hearts of
 - Guía original: **ChrisRi** (publicada en Reddit por u/TormundGiantsBane44), con detalles extra de **xLetalis**. Si te sirve, [invítale un café a ChrisRi](https://buymeacoffee.com/ChrisRi).
 - [Hoja original en inglés](https://docs.google.com/spreadsheets/d/12H5lZC6vLFj0JToLSD2ZE7EcMN6MrmltL9SM_G6EUNU/edit?usp=sharing)
 - Traducción al español latino y app: soyxeniix.
+- Música de fondo: «The Old Tower Inn» de RandomMind ([OpenGameArt](https://opengameart.org/content/medieval-the-old-tower-inn), licencia CC0).
 
 The Witcher es una marca de CD PROJEKT. Este es un proyecto de fans sin fines de lucro.

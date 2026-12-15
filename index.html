@@ -38,6 +38,7 @@ h1,h2,h3{font-family:Cinzel,Georgia,serif;font-weight:700;line-height:1.1;margin
 <header id="top">
   <div class="row">
     <h1>Guía Witcher 3<small id="sub">Cargando la guía…</small></h1>
+    <button class="ib" id="bmusic" aria-label="Música de fondo" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
     <button class="ib" id="bsearch" aria-label="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
   </div>
   <div id="bar"><i></i></div>
@@ -237,6 +238,10 @@ a.wiki::after{content:"";position:absolute;inset:0;background:linear-gradient(11
 <style>
 </style>
 <style>
+#bmusic[aria-pressed=true]{color:var(--gold);border-color:#7a5f2c;box-shadow:0 0 12px #d4a84b55}
+#bmusic[aria-pressed=true] svg{filter:drop-shadow(0 0 4px #d4a84b99)}
+</style>
+<style>
 #nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:#14120ff2;backdrop-filter:blur(8px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
 #nav button{height:64px;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--mute)}
 #nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
@@ -346,6 +351,16 @@ function drum(t,v=.5){const o=AC.createOscillator(),g=AC.createGain();o.type='si
 function sfx(k){if(!sndOn())return;const a=audio();if(!a)return;const t=a.currentTime+.02;
   if(k==='quest'){drum(t);[146.83,220,293.66,349.23,440].forEach((f,i)=>pluck(f,t+.05+i*.075,.16,1.8));pluck(587.33,t+.48,.12,2.2);bell(587.33,t+.48)}
   else{pluck(392,t,.11,.7);pluck(587.33,t+.06,.08,.9)}}
+/* ---------- música de fondo (The Old Tower Inn, RandomMind, CC0) ---------- */
+let MUS=null,mfade=null;
+function musPref(){try{return localStorage.getItem('w3-music')==='1'}catch(_){return false}}
+function musBtn(on){const b=document.getElementById('bmusic');if(b){b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Apagar música':'Encender música')}}
+function musPlay(){if(!MUS){MUS=new Audio('musica.mp3');MUS.loop=true;MUS.preload='auto'}clearInterval(mfade);MUS.volume=0;const p=MUS.play();if(p&&p.catch)p.catch(()=>{});
+  mfade=setInterval(()=>{MUS.volume=Math.min(.32,MUS.volume+.02);if(MUS.volume>=.32)clearInterval(mfade)},90);musBtn(true)}
+function musStop(){if(!MUS){musBtn(false);return}clearInterval(mfade);mfade=setInterval(()=>{MUS.volume=Math.max(0,MUS.volume-.03);if(MUS.volume<=0){clearInterval(mfade);MUS.pause()}},60);musBtn(false)}
+document.addEventListener('click',e=>{const b=e.target.closest('#bmusic');if(!b)return;const on=b.getAttribute('aria-pressed')!=='true';try{localStorage.setItem('w3-music',on?'1':'0')}catch(_){}on?musPlay():musStop()});
+if(musPref()){musBtn(true);const go=()=>{if(musPref()&&(!MUS||MUS.paused))musPlay();document.removeEventListener('pointerdown',go,true)};document.addEventListener('pointerdown',go,true)}
+document.addEventListener('visibilitychange',()=>{if(!MUS||!musPref())return;if(document.hidden)MUS.pause();else{const p=MUS.play();if(p&&p.catch)p.catch(()=>{})}});
 /* ---------- progreso ---------- */
 function encode(){const b=new Uint8Array(Math.ceil(ids.length/8));ids.forEach((k,i)=>{if(done.has(k))b[i>>3]|=1<<(i&7)});let s='';b.forEach(x=>s+=String.fromCharCode(x));return 'W3-'+btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function decode(code){code=String(code).trim().replace(/^W3-/,'').replace(/-/g,'+').replace(/_/g,'/');while(code.length%4)code+='=';const s=atob(code);const out=new Set();ids.forEach((k,i)=>{const by=s.charCodeAt(i>>3);if(by&(1<<(i&7)))out.add(k)});return out}
@@ -488,7 +503,7 @@ function vProgreso(){
   <div class="box"><h3>Importar progreso</h3><textarea id="imp" placeholder="Pega aquí tu código (empieza con W3-)"></textarea><button class="btn" id="bimp">Importar</button><div class="msg" id="mimp"></div></div>
   <div class="box"><h3>Sonido</h3><p class="small">Toca un acorde de laúd con campana al completar una misión.</p><button class="btn alt" id="bsfx">${sndOn()?'Sonido activado · tocar para silenciar':'Sonido desactivado · tocar para activar'}</button></div>
   <div class="box"><h3>Empezar de cero</h3><p class="small">Desmarca todo. Copia antes tu código por si acaso.</p><button class="btn alt" id="breset">Borrar mi progreso</button><div class="msg" id="mreset"></div></div>
-  <div class="box"><h3>Créditos</h3><p class="small">Guía original de u/TormundGiantsBane44 en Reddit (r/thewitcher3), traducida al español latino. Muchos detalles extra son de xLetalis; la lista de retos, de llamanthesky. Los enlaces de misiones llevan a la wiki de The Witcher en Fandom (en inglés) y los mapas son de tiva85 y MapGenie.</p><p><a href="${url(D.support.l)}" target="_blank" rel="noopener">Apoyar al autor original ↗</a></p>
+  <div class="box"><h3>Créditos</h3><p class="small">Guía original de u/TormundGiantsBane44 en Reddit (r/thewitcher3), traducida al español latino. Muchos detalles extra son de xLetalis; la lista de retos, de llamanthesky. Los enlaces de misiones llevan a la wiki de The Witcher en Fandom (en inglés) y los mapas son de tiva85 y MapGenie. Música de fondo: «The Old Tower Inn» de RandomMind (CC0).</p><p><a href="${url(D.support.l)}" target="_blank" rel="noopener">Apoyar al autor original ↗</a></p>
   <p class="small">Para usarla como app: en el celular abre el menú del navegador y elige «Agregar a la pantalla de inicio».</p></div>`;
 }
 function vBuscar(q){
@@ -512,7 +527,7 @@ const TITLES={orden:'Orden óptimo de misiones',regiones:'Progreso por región',
 
 function header(){
   const qs=quests().map(o=>o.id);const p=pct(qs);
-  $('#sub').textContent=`${TITLES[view]||'Búsqueda'} · ${p} % de misiones`;
+  $('#sub').textContent=`${TITLES[view]||'Búsqueda'} · ${p} %`;
   $('#bar i').style.width=p+'%';
 }
 function render(keep){
