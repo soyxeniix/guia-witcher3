@@ -2,11 +2,18 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Guía Witcher 3 en español latino</title>
 <meta name="claude:search" content="Guía interactiva en modo oscuro del orden óptimo de misiones de The Witcher 3, hecha para leer en el celular mientras juegas. Marcas misiones, detalles, cartas de gwynt, equipo de brujo, alquimia y logros, con progreso por zona, buscador y botones a la wiki y a mapas interactivos. Parecida a una app de checklist o a una guía de juego tipo companion.">
 <link rel="artifact-thumbnail" href="thumb.png">
-<meta name="theme-color" content="#0f0e0c">
+<meta name="theme-color" content="#0c0d0f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Guía Witcher 3">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -381,6 +388,17 @@ a.wiki::after{animation-duration:9s!important}
 .chip[aria-pressed=true]{background:linear-gradient(#d7dce1,#aeb7c2)!important}
 </style>
 <style>
+#sheet button.inst{grid-column:1/-1;display:flex;align-items:center;gap:10px;background:linear-gradient(180deg,#d5dbe2,#9aa6b4);color:#14181c;border-color:#c9d1d9}
+#sheet button.inst svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#inst{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 30%,#1b1f24f2,#060607fa 70%);opacity:0;transition:opacity .3s}
+#inst.show{opacity:1}
+#inst .wbox p.note{font-size:14px;color:#aab3bd;line-height:1.45;text-align:left;margin:0 0 14px;padding:10px 12px;border-radius:10px;background:#ffffff08;border:1px solid var(--line)}
+#inst .ibtns{display:grid;gap:8px}
+#inst .ibtns button{height:46px;border-radius:12px;font-weight:700;cursor:pointer;border:1px solid var(--line);background:var(--card2);color:var(--ink)}
+#inst .ibtns button.pri{background:linear-gradient(180deg,#d5dbe2,#9aa6b4);color:#14181c;border-color:#c9d1d9;font:700 16px Cinzel,serif}
+#inst .ishare{display:inline-block;width:18px;height:18px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<style>
 #nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:#101114f2;backdrop-filter:blur(8px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
 #nav button{height:64px;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--mute)}
 #nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
@@ -401,6 +419,30 @@ a.wiki::after{animation-duration:9s!important}
 <script>
 {
 const $=s=>document.querySelector(s);
+/* ===== Instalar guía (PWA) ===== */
+let INST=null;
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function inFrame(){try{return window.top!==window}catch(_){return true}}
+function canInstall(){return 'serviceWorker' in navigator&&!inFrame()&&!isStandalone()&&location.protocol!=='file:'}
+if('serviceWorker' in navigator&&!inFrame()&&location.protocol!=='file:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST=e});
+addEventListener('appinstalled',()=>{INST=null;closeInst();const s=$('#sheet');if(s)s.classList.add('hide')});
+function closeInst(){const w=document.getElementById('inst');if(!w)return;w.classList.remove('show');setTimeout(()=>w.remove(),300)}
+function instDialog(){
+  const ios=isIOS();const share='<svg class="ishare" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>';
+  const steps=ios?`<li><span>1</span><div>En Safari, toca ${share} <b>Compartir</b>.</div></li><li><span>2</span><div>Baja y elige <b>«Agregar a inicio»</b>.</div></li><li><span>3</span><div>Toca «Agregar». La guía aparece en tu pantalla con su ícono.</div></li>`
+    :`<li><span>1</span><div>Abre el menú del navegador (⋮ o ☰).</div></li><li><span>2</span><div>Elige «Instalar app» o «Agregar a pantalla de inicio».</div></li><li><span>3</span><div>Confirma. La guía aparece con su ícono y se abre a pantalla completa.</div></li>`;
+  const note=ios&&done.size?`<p class="note">En iPhone, la guía instalada guarda su progreso aparte de Safari. Copia tu código ahora y pégalo en <b>Progreso</b> dentro de la guía instalada.</p>`:'';
+  const w=document.createElement('div');w.id='inst';w.setAttribute('role','dialog');w.setAttribute('aria-label','Instalar guía');
+  w.innerHTML=`<div class="wbox"><div class="wmed" aria-hidden="true"></div><h2>Instalar guía</h2><p class="wsub">Con su ícono, a pantalla completa y sin internet</p><ul>${steps}</ul>${note}<div class="ibtns">${note?'<button class="pri" data-instcopy>Copiar mi código</button>':''}<button ${note?'':'class="pri" '}data-instclose>Entendido</button></div></div>`;
+  document.body.appendChild(w);requestAnimationFrame(()=>w.classList.add('show'))}
+document.addEventListener('click',async e=>{
+  if(e.target.closest('[data-install]')){$('#sheet').classList.add('hide');
+    if(INST){const ev=INST;INST=null;ev.prompt();try{await ev.userChoice}catch(_){}}else instDialog();return}
+  if(e.target.closest('[data-instclose]')||e.target.id==='inst'){closeInst();return}
+  const c=e.target.closest('[data-instcopy]');if(c){const v=encode();(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>{c.textContent='Código copiado'},()=>{prompt('Copia tu código:',v)})}
+});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rich=s=>esc(String(s).replace(/([^\n])\n(?![\n*-])/g,'$1 ')).replace(/\*\*(.+?)\*\*/gs,'<b>$1</b>');
 const tr=u=>String(u).replace(/^https?:\/\/(www\.)?tivaprojects\.com\/witcher3map\//,'https://tiva85.github.io/witcher3map/');
@@ -766,7 +808,7 @@ document.addEventListener('click',e=>{
     if(i<0){render();return}
     const nid=D.orden[i].id;st.limit=Math.max(80,i+20);st.open.add(nid);render();
     const el=document.querySelector(`[data-q="${nid}"]`);if(el)window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-130);return}
-  if(t.dataset.v){if(t.dataset.v==='mas'){const s=$('#sheet');s.innerHTML=MORE.map(([k,l])=>`<button data-go="${k}">${esc(l)}</button>`).join('');s.classList.toggle('hide')}else go(t.dataset.v);return}
+  if(t.dataset.v){if(t.dataset.v==='mas'){const s=$('#sheet');s.innerHTML=(canInstall()?`<button class="inst" data-install><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Instalar guía</button>`:'')+MORE.map(([k,l])=>`<button data-go="${k}">${esc(l)}</button>`).join('');s.classList.toggle('hide')}else go(t.dataset.v);return}
   if(t.dataset.go){go(t.dataset.go);return}
   if(t.id==='bsearch'){const b=$('#sbox');b.classList.toggle('hide');if(!b.classList.contains('hide'))$('#q').focus();else{$('#q').value='';render()}return}
   if(t.id==='bcopy'){const v=$('#exp').value;$('#exp').select();(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>$('#mcopy').textContent='Código copiado.',()=>$('#mcopy').textContent='Mantén presionado el código y elige Copiar.');return}
@@ -784,6 +826,7 @@ fetch('data.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
 }).catch(()=>{$('#app').innerHTML='<p class="empty">No se pudo cargar la guía. Revisa tu conexión y vuelve a abrir la página.</p>'});
 }
 document.addEventListener('click',e=>{if(e.target&&e.target.id==='cx'){try{localStorage.setItem('w3-credit-x','1')}catch(_){}e.target.closest('.credit').remove()}});
+
 </script>
 </body>
 </html>

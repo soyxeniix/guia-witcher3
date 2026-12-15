@@ -13,6 +13,7 @@ Orden óptimo de misiones de **The Witcher 3: Wild Hunt** (juego base, Hearts of
 - Enlace a la Witcher Wiki de cada misión y botones a los mapas (tiva85 y MapGenie).
 - Cartas de gwynt por facción, equipo de las escuelas de brujo, alquimia, logros y retos.
 - Buscador, sonidos al marcar y música de fondo (se puede apagar).
+- Se puede instalar en el celular o el computador desde **Más → Instalar guía**: queda con su ícono, se abre a pantalla completa y funciona sin internet.
 - Tu progreso se guarda en tu navegador. Usa **Progreso → Copiar código** para hacer una copia de seguridad o pasarlo a otro dispositivo.
 
 ## Arquitectura
@@ -31,6 +32,9 @@ Navegador ──► GitHub Pages ──► index.html + data.json + musica.mp3
 |---|---|
 | `index.html` | Toda la página en un solo archivo: estilos (CSS), estructura (HTML) y lógica (JavaScript puro, sin librerías). |
 | `data.json` | El contenido de la guía: misiones, gwynt, equipo, alquimia, logros, retos, enlaces y textos. |
+| `manifest.webmanifest` | Nombre, colores e íconos que usa el celular al instalar la guía. |
+| `sw.js` | *Service worker*: guarda una copia de la guía para abrirla sin internet. |
+| `icon-*.png` | Íconos de la guía instalada (180 px para iPhone, 192 y 512 px para Android y computador). |
 | `musica.mp3` | Música de fondo (CC0). Solo se descarga si alguien la activa. |
 | `captura.jpg` | La imagen de este README. |
 | `thumb.png` | Miniatura de la página. |
@@ -41,6 +45,8 @@ Navegador ──► GitHub Pages ──► index.html + data.json + musica.mp3
 1. El navegador abre `index.html`, que trae el diseño y el código.
 2. El código pide `data.json` y dibuja la sección elegida a partir de esos datos.
 3. Al marcar una casilla, se guarda en el `localStorage` del navegador y se actualizan las barras y porcentajes.
+
+4. La primera visita registra `sw.js`, que guarda una copia de `index.html`, `data.json` e íconos. Con internet siempre pide la versión más nueva (si tarda más de 4 s usa la copia); sin internet abre la copia guardada. La música no se guarda, siempre viene de internet.
 
 Por eso la guía es la misma para todos, pero el progreso es individual: cada navegador guarda sus propias marcas y nadie ve las de otros.
 
@@ -68,6 +74,15 @@ Por eso la guía es la misma para todos, pero el progreso es individual: cada na
   - Dibujos SVG propios: iconos de categoría, siluetas de cada región, medallones de las escuelas y cartas por facción.
   - Progreso: guardar, deshacer, exportar e importar el código, y recordatorio de copia de seguridad cada 20 misiones.
   - Sonido: efectos generados con Web Audio (sin archivos) y música de fondo opcional.
+
+### Instalar guía
+
+El botón **Más → Instalar guía** solo aparece cuando la guía no está instalada todavía.
+
+- **Android y computador (Chrome, Edge):** abre el aviso de instalación del navegador. Si el navegador no lo ofrece, muestra los pasos para hacerlo desde su menú.
+- **iPhone y iPad:** Apple no permite el aviso automático, así que muestra los pasos (Compartir → «Agregar a inicio»). En iPhone la guía instalada guarda su progreso aparte de Safari, por eso el mismo cuadro ofrece copiar el código de progreso para pegarlo después.
+
+Sigue siendo la misma página web: no pasa por ninguna tienda de apps.
 
 ### Lo que se guarda en el navegador
 
