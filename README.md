@@ -1,19 +1,101 @@
 # Guía Witcher 3 en español latino
 
-Orden óptimo de misiones de **The Witcher 3: Wild Hunt** (juego base, Hearts of Stone y Blood and Wine) en una app web pensada para el celular, con modo oscuro y nombres de la versión latinoamericana del juego.
+Orden óptimo de misiones de **The Witcher 3: Wild Hunt** (juego base, Hearts of Stone y Blood and Wine) en una guía web, con nombres de la versión latinoamericana del juego.
 
 **Ábrela aquí:** https://soyxeniix.github.io/guia-witcher3/
 
+![Capturas de la guía: orden de misiones, cartas de gwynt y equipo de brujo](captura.jpg)
+
 ## Qué trae
-- Orden de misiones por región, con niveles, tipo de misión y detalles para no perderte nada.
+- Orden de misiones por región, con nivel recomendado, tipo de misión y detalles para no perderte nada.
+- Aviso de las misiones que se pueden perder y hasta cuándo hacerlas.
+- «Tu próxima misión», para saber siempre qué sigue.
 - Enlace a la Witcher Wiki de cada misión y botones a los mapas (tiva85 y MapGenie).
 - Cartas de gwynt por facción, equipo de las escuelas de brujo, alquimia, logros y retos.
+- Buscador, sonidos al marcar y música de fondo (se puede apagar).
 - Tu progreso se guarda en tu navegador. Usa **Progreso → Copiar código** para hacer una copia de seguridad o pasarlo a otro dispositivo.
+
+## Arquitectura
+
+Es una página **100 % estática**: no hay servidor propio, base de datos, cuentas ni proceso de compilación. GitHub Pages solo entrega los archivos, y todo lo demás pasa en el navegador de cada persona.
+
+```
+Navegador ──► GitHub Pages ──► index.html + data.json + musica.mp3
+   │
+   └── localStorage (progreso de cada persona, nunca sale de su navegador)
+```
+
+### Archivos
+
+| Archivo | Qué es |
+|---|---|
+| `index.html` | Toda la página en un solo archivo: estilos (CSS), estructura (HTML) y lógica (JavaScript puro, sin librerías). |
+| `data.json` | El contenido de la guía: misiones, gwynt, equipo, alquimia, logros, retos, enlaces y textos. |
+| `musica.mp3` | Música de fondo (CC0). Solo se descarga si alguien la activa. |
+| `captura.jpg` | La imagen de este README. |
+| `thumb.png` | Miniatura de la página. |
+| `.nojekyll` | Le dice a GitHub Pages que sirva los archivos tal cual, sin procesarlos. |
+
+### Cómo funciona
+
+1. El navegador abre `index.html`, que trae el diseño y el código.
+2. El código pide `data.json` y dibuja la sección elegida a partir de esos datos.
+3. Al marcar una casilla, se guarda en el `localStorage` del navegador y se actualizan las barras y porcentajes.
+
+Por eso la guía es la misma para todos, pero el progreso es individual: cada navegador guarda sus propias marcas y nadie ve las de otros.
+
+### `data.json`
+
+| Clave | Contenido |
+|---|---|
+| `orden` | Lista de 470 entradas en el orden recomendado: encabezados de región y misiones. Cada misión tiene `id`, `name`, `zone`, `cat` (principal, secundaria, contrato…), enlace `wiki`, ids de mapas (`tv`, `mg`), `miss` (si se puede perder y hasta cuándo) y `det` (detalles con su propia casilla). |
+| `gwynt` | Cartas por facción, con dónde conseguir cada copia. |
+| `equipo` | Equipo de las escuelas de brujo (diagrama encontrado y fabricado). |
+| `alquimia` | Fórmulas por categoría. |
+| `logros`, `retos` | Logros del juego y retos extra. |
+| `corr`, `corrIntro` | Novedades y correcciones de la guía original. |
+| `links`, `mgMaps` | Enlaces útiles y mapas interactivos. |
+| `intro`, `howto`, `support` | Textos de bienvenida, cómo usarla y créditos. |
+| `ids` | Todos los ids de casillas en un orden fijo. El código de progreso guarda cada casilla como un bit en ese orden, por eso es tan corto. |
+
+### `index.html` por dentro
+
+- **CSS**: variables de color en `:root` (paleta Acero y plata), estilos de tarjetas, filtros, banners de región, animaciones y adaptación a pantallas pequeñas y grandes.
+- **HTML**: encabezado (medallón, contador circular de progreso, música y buscador), el contenedor donde se dibuja cada sección y la barra de navegación inferior.
+- **JavaScript**:
+  - Carga de datos con `fetch('data.json')`.
+  - Un mapa de secciones (`VIEWS`): orden, regiones, gwynt, equipo, alquimia, logros, retos, mapas, novedades y progreso. `render()` dibuja la sección activa.
+  - Dibujos SVG propios: iconos de categoría, siluetas de cada región, medallones de las escuelas y cartas por facción.
+  - Progreso: guardar, deshacer, exportar e importar el código, y recordatorio de copia de seguridad cada 20 misiones.
+  - Sonido: efectos generados con Web Audio (sin archivos) y música de fondo opcional.
+
+### Lo que se guarda en el navegador
+
+| Clave de `localStorage` | Para qué |
+|---|---|
+| `w3guia-progreso-v1` | Las casillas marcadas. |
+| `w3-sfx`, `w3-music` | Si los sonidos y la música están activados. |
+| `w3-welcome`, `w3-credit-x` | Si ya se vio la bienvenida y el aviso de créditos. |
+| `w3-bk-n` | Contador para el recordatorio de copia de seguridad. |
+
+### Probarla en tu computador
+
+`data.json` se carga con `fetch`, así que abrir `index.html` con doble clic no funciona. Hay que servir la carpeta:
+
+```
+python -m http.server 8000
+```
+
+Y abrir http://localhost:8000
+
+### Publicación
+
+GitHub Pages publica la rama `main` desde la raíz del repositorio. Cada cambio que se sube a `main` aparece en la página al cabo de uno o dos minutos.
 
 ## Créditos
 - Guía original: **ChrisRi** (publicada en Reddit por u/TormundGiantsBane44), con detalles extra de **xLetalis**. Si te sirve, [invítale un café a ChrisRi](https://buymeacoffee.com/ChrisRi).
 - [Hoja original en inglés](https://docs.google.com/spreadsheets/d/12H5lZC6vLFj0JToLSD2ZE7EcMN6MrmltL9SM_G6EUNU/edit?usp=sharing)
-- Traducción al español latino y app: soyxeniix.
+- Traducción al español latino y versión web: soyxeniix. La parte visual y la página se hicieron con ayuda de inteligencia artificial.
 - Música de fondo: «The Old Tower Inn» de RandomMind ([OpenGameArt](https://opengameart.org/content/medieval-the-old-tower-inn), licencia CC0).
 
-The Witcher es una marca de CD PROJEKT. Este es un proyecto de fans sin fines de lucro.
+The Witcher es una marca de CD PROJEKT RED. Este es un proyecto de fans sin fines de lucro.
