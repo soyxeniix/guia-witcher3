@@ -354,6 +354,33 @@ body.undoing #fab{bottom:140px}
 @media (min-width:900px){#fab{right:calc(50% - 440px)}}
 </style>
 <style>
+/* letra mínima 13 px */
+.tag,.meta .tag{font-size:13px!important}
+#top h1 small,#sub{font-size:13px!important}
+.cnt{font-size:13px!important}
+#nav button{font-size:13px!important}
+.mchip{font-size:13px!important}
+.nextc small{font-size:12.5px!important;letter-spacing:.16em!important}
+.tag.miss{font-size:12px!important}
+.pair .ck::after{font-size:12.5px!important}
+#ring b{font-size:12px!important}
+#qtoast small{font-size:13px!important}
+.zban small{font-size:13px!important}
+/* menos dorado compitiendo */
+.q.open::before,.q.open::after{opacity:.35!important;border-width:1.5px!important}
+.nextc::before,.nextc::after{width:7px!important;height:7px!important;top:-4px!important;opacity:.7}
+.nextc{border-color:#5b4a24!important}
+#fab{background:#1d1710!important;border:1.5px solid #b8862f!important;box-shadow:0 6px 18px #000b!important}
+#fab svg{stroke:#e9c873!important}
+#ring .rfg{filter:none!important}
+.ck[aria-checked=true] i{box-shadow:none!important}
+.box::after,.credit::after{opacity:.45}
+.zban::after{opacity:.5}
+.box>h3::before{box-shadow:none!important}
+a.wiki::after{animation-duration:9s!important}
+.chip[aria-pressed=true]{background:linear-gradient(#e7dcc2,#cdbb93)!important}
+</style>
+<style>
 #nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:#14120ff2;backdrop-filter:blur(8px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
 #nav button{height:64px;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--mute)}
 #nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
@@ -486,7 +513,7 @@ gwent:'<rect x="8" y="3" width="11" height="15" rx="1.5"/><path d="M8 6.5 4.6 7.
 gear:'<path d="M12 3 5 6v5.5c0 4.6 3 7.8 7 9.5 4-1.7 7-4.9 7-9.5V6z"/><path d="M9 10l3 3 3-3M12 13v4"/>',
 encounter:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
 other:'<path d="M12 3l2.6 5.6L20 9.5l-4 4 1 5.8L12 16.6 7 19.3l1-5.8-4-4 5.4-.9z"/>'};
-function cico(c){return `<span class="cico" aria-hidden="true"><svg viewBox="0 0 24 24">${CICO[c]||CICO.other}</svg></span>`}
+function cico(c,l){return `<span class="cico" ${l?`role="img" aria-label="${esc(l)}" title="${esc(l)}"`:'aria-hidden="true"'}><svg viewBox="0 0 24 24">${CICO[c]||CICO.other}</svg></span>`}
 const LAND={'KAER MORHEN':'<path d="M0 60L28 26l14 12 26-28 24 30 14-10 18 16 22-28 26 26 12-8 26 18 30-16v22z"/><path d="M112 46V28h4v-5h3v5h3v-5h3v5h4v18z" opacity=".9"/><path class="snow" d="M61 18l7-8 7 9-4-1-3 3-3-3zM143 26l5-6 6 7-3-1-3 2z"/>',
 'WYZIMA':'<path d="M0 60V48h22V36h6v-6h4v6h6v12h18V30l6-8 6 8v18h22V40a12 12 0 0 1 24 0v8h22V28h4v-6h6v6h4v20h28V42h8v-4h6v4h8v18z"/>',
 'HUERTO BLANCO':'<path d="M0 60V50q60-8 120 0t120 0v10z"/><circle cx="28" cy="41" r="9"/><circle cx="52" cy="44" r="7"/><circle cx="96" cy="42" r="8"/><path d="M27 49v-6M51 51v-5M95 50v-5" stroke-width="2" stroke="currentColor"/><path d="M178 50l4-22h7l4 22z"/><path d="M185 28l-12-12M185 28l14-10M185 28l-10 14M185 28l12 12" stroke="currentColor" stroke-width="2.5"/>',
@@ -558,9 +585,10 @@ function pct(list){const n=list.length;if(!n)return 0;return Math.round(list.fil
 function bar(label,list,c){const n=list.length,k=list.filter(x=>done.has(x)).length;return `<div class="prog" style="--c:${c||'var(--gold)'}"><span>${esc(label)}</span><span>${k}/${n}</span><div class="b"><i style="width:${n?k*100/n:0}%"></i></div></div>`}
 
 function qcard(o){
+  const full=!!$('#q').value.trim()||view!=='orden';
   const [zn,zk]=ZONES[o.zone]||[o.zone,''];const cat=CATS[o.cat]||CATS.other;const lv=level(o.name);const open=st.open.has(o.id);
   const dn=o.det.filter(d=>d.id);const dd=dn.filter(d=>done.has(d.id)).length;
-  let h=`<div class="q${done.has(o.id)?' done':''}${open?' open':''}" style="--c:${cat[1]};--z:${(ZTH[o.zone]||['#d4a84b'])[0]}" data-q="${o.id}"><div class="qh">${ck(o.id,bare(o.name))}${cico(o.cat)}<div class="qt" data-open="${o.id}"><b>${esc(bare(o.name))}</b><div class="meta">${lv?`<span class="tag lv">Nivel ${lv}</span>`:''}<span class="tag">${esc(cat[0])}</span><span class="tag">${esc(zn)}</span>${o.any?'<span class="tag">Cuando quieras</span>':''}${o.miss?'<span class="tag miss">Se puede perder</span>':''}</div>${o.miss?`<div class="mline"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></svg>${esc(o.miss)}</div>`:''}</div>${o.det.length?`<div class="cnt">${dd}/${dn.length}<br>detalles</div>`:''}</div>`;
+  let h=`<div class="q${done.has(o.id)?' done':''}${open?' open':''}" style="--c:${cat[1]};--z:${(ZTH[o.zone]||['#d4a84b'])[0]}" data-q="${o.id}"><div class="qh">${ck(o.id,bare(o.name))}${cico(o.cat,cat[0])}<div class="qt" data-open="${o.id}"><b>${esc(bare(o.name))}</b><div class="meta">${lv?`<span class="tag lv">Nivel ${lv}</span>`:''}${full?`<span class="tag">${esc(cat[0])}</span><span class="tag">${esc(zn)}</span>`:''}${o.any?'<span class="tag">Cuando quieras</span>':''}${o.miss?'<span class="tag miss">Se puede perder</span>':''}</div>${o.miss?`<div class="mline"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></svg>${esc(o.miss)}</div>`:''}</div>${o.det.length?`<div class="cnt">${dd}/${dn.length}<br>detalles</div>`:''}</div>`;
   if(open){
     const tv=o.tv||[];const tl=tv.length===3?`${TIVA}${tv[0]}/index.html#4/${tv[1]}/${tv[2]}/m=${tv[1]},${tv[2]}`:(tv[0]?`${TIVA}${tv[0]}/index.html`:'');
     const mg=o.mg||[];const ml=mg[0]?MG+mg[0]+(mg[1]?'?search='+encodeURIComponent(mg[1]):''):'';
