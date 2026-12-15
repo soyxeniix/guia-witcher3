@@ -34,7 +34,7 @@ Navegador ──► GitHub Pages ──► index.html + data.json + musica.mp3
 | `data.json` | El contenido de la guía: misiones, gwynt, equipo, alquimia, logros, retos, enlaces y textos. |
 | `manifest.webmanifest` | Nombre, colores e íconos que usa el celular al instalar la guía. |
 | `sw.js` | *Service worker*: guarda una copia de la guía para abrirla sin internet. |
-| `icon-*.png` | Íconos de la guía instalada (180 px para iPhone, 192 y 512 px para Android y computador). |
+| `lobo-*.png` | Íconos de la guía instalada (180 px para iPhone, 192 y 512 px para Android y computador). |
 | `musica.mp3` | Música de fondo (CC0). Solo se descarga si alguien la activa. |
 | `captura.jpg` | La imagen de este README. |
 | `soyxenix.svg` | Logo de SoyXenix, en la sección «Acerca de». |
