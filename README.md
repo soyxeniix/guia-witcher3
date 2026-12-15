@@ -10,7 +10,8 @@ Orden óptimo de misiones de **The Witcher 3: Wild Hunt** (juego base, Hearts of
 - Orden de misiones por región, con nivel recomendado, tipo de misión y detalles para no perderte nada.
 - Aviso de las misiones que se pueden perder y hasta cuándo hacerlas.
 - «Tu próxima misión», para saber siempre qué sigue.
-- Enlace a la Witcher Wiki de cada misión y botones a los mapas (tiva85 y MapGenie).
+- Un resumen en español de cada misión (451 en total): recompensa, lugares, enemigos, qué se pierde al empezarla y el recorrido paso a paso, con las decisiones importantes marcadas.
+- Debajo del resumen, los detalles extras de la misión y un enlace pequeño a la Witcher Wiki, además de botones a los mapas (tiva85 y MapGenie).
 - Cartas de gwynt por facción, equipo de las escuelas de brujo, alquimia, logros y retos.
 - Buscador, sonidos al marcar y música de fondo (se puede apagar).
 - Se puede instalar en el celular o el computador desde **Más → Instalar guía**: queda con su ícono, se abre a pantalla completa y funciona sin internet.
@@ -21,7 +22,7 @@ Orden óptimo de misiones de **The Witcher 3: Wild Hunt** (juego base, Hearts of
 Es una página **100 % estática**: no hay servidor propio, base de datos, cuentas ni proceso de compilación. GitHub Pages solo entrega los archivos, y todo lo demás pasa en el navegador de cada persona.
 
 ```
-Navegador ──► GitHub Pages ──► index.html + data.json + musica.mp3
+Navegador ──► GitHub Pages ──► index.html + data.json + g/*.json + musica.mp3
    │
    └── localStorage (progreso de cada persona, nunca sale de su navegador)
 ```
@@ -32,6 +33,7 @@ Navegador ──► GitHub Pages ──► index.html + data.json + musica.mp3
 |---|---|
 | `index.html` | Toda la página en un solo archivo: estilos (CSS), estructura (HTML) y lógica (JavaScript puro, sin librerías). |
 | `data.json` | El contenido de la guía: misiones, gwynt, equipo, alquimia, logros, retos, enlaces y textos. |
+| `g/` | Los resúmenes de las misiones: un archivo `.json` por misión y `g/q.json`, que dice qué archivo le toca a cada misión (`id` → archivo). Varias misiones pueden compartir el mismo resumen. |
 | `manifest.webmanifest` | Nombre, colores e íconos que usa el celular al instalar la guía. |
 | `sw.js` | *Service worker*: guarda una copia de la guía para abrirla sin internet. |
 | `lobo-*.png` | Íconos de la guía instalada (180 px para iPhone, 192 y 512 px para Android y computador). |
@@ -45,9 +47,9 @@ Navegador ──► GitHub Pages ──► index.html + data.json + musica.mp3
 
 1. El navegador abre `index.html`, que trae el diseño y el código.
 2. El código pide `data.json` y dibuja la sección elegida a partir de esos datos.
-3. Al marcar una casilla, se guarda en el `localStorage` del navegador y se actualizan las barras y porcentajes.
-
-4. La primera visita registra `sw.js`, que guarda una copia de `index.html`, `data.json` e íconos. Con internet siempre pide la versión más nueva (si tarda más de 4 s usa la copia); sin internet abre la copia guardada. La música no se guarda, siempre viene de internet.
+3. Al abrir una misión, el código busca su archivo en `g/q.json` y descarga solo ese resumen (unos pocos KB). Así la carga inicial sigue siendo ligera.
+4. Al marcar una casilla, se guarda en el `localStorage` del navegador y se actualizan las barras y porcentajes.
+5. La primera visita registra `sw.js`, que guarda una copia de `index.html`, `data.json` e íconos. Con internet siempre pide la versión más nueva (si tarda más de 4 s usa la copia); sin internet abre la copia guardada. Los resúmenes que ya abriste también quedan guardados. La música no se guarda, siempre viene de internet.
 
 Por eso la guía es la misma para todos, pero el progreso es individual: cada navegador guarda sus propias marcas y nadie ve las de otros.
 
@@ -112,6 +114,7 @@ GitHub Pages publica la rama `main` desde la raíz del repositorio. Cada cambio 
 - Guía original: **ChrisRi** (publicada en Reddit por u/TormundGiantsBane44), con detalles extra de **xLetalis**. Si te sirve, [invítale un café a ChrisRi](https://buymeacoffee.com/ChrisRi).
 - [Hoja original en inglés](https://docs.google.com/spreadsheets/d/12H5lZC6vLFj0JToLSD2ZE7EcMN6MrmltL9SM_G6EUNU/edit?usp=sharing)
 - Traducción al español latino y versión web: **SoyXenix** ([soyxeniix en GitHub](https://github.com/soyxeniix)). La parte visual y la página se hicieron con ayuda de inteligencia artificial.
+- Resúmenes de las misiones: escritos en español a partir de la [Witcher Wiki](https://witcher.fandom.com/) (Fandom, licencia [CC BY-SA](https://creativecommons.org/licenses/by-sa/3.0/)). Los resúmenes (carpeta `g/`) se comparten con la misma licencia.
 - Música de fondo: «The Old Tower Inn» de RandomMind ([OpenGameArt](https://opengameart.org/content/medieval-the-old-tower-inn), licencia CC0).
 
 The Witcher es una marca de CD PROJEKT RED. Este es un proyecto de fans sin fines de lucro.
