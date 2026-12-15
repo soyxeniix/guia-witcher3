@@ -9,7 +9,7 @@
 <link rel="artifact-thumbnail" href="thumb.png">
 <meta name="theme-color" content="#0f0e0c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Silkscreen&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0f0e0c;--card:#1a1814;--card2:#221f1a;--line:#332e26;--ink:#ece4d4;--mute:#a59a86;--acc:#c9332b;--gold:#d4a84b;--ok:#6fae5a}
 *{box-sizing:border-box;min-width:0}
@@ -38,7 +38,7 @@ h1,h2,h3{font-family:Cinzel,Georgia,serif;font-weight:700;line-height:1.1;margin
 </style>
 <header id="top">
   <div class="row">
-    <span class="brand"><img src="logo.svg" alt="Logo de Xenix" width="30" height="29"></span>
+    <a class="brandlink" href="https://github.com/soyxeniix" target="_blank" rel="noopener" aria-label="Xenix en GitHub"><span class="brand"><img src="logo.svg" alt="" width="30" height="29"></span><span class="bname">Xenix</span></a>
     <h1>Guía Witcher 3<small id="sub">Cargando la guía…</small></h1>
     <button class="ib" id="bsearch" aria-label="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
   </div>
@@ -236,8 +236,11 @@ a.wiki::after{content:"";position:absolute;inset:0;background:linear-gradient(11
 #bktip button.x{background:#241d14;color:var(--ink);border:1px solid #4a3d28}
 </style>
 <style>
-.brand{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 30%,#2a2117,#0d0a07 75%);box-shadow:inset 0 0 0 1.5px #d4a84b,inset 0 0 0 4px #0d0a07,inset 0 0 0 5px #d4a84b55,0 2px 10px #000c}
-.brand img{width:36px;height:auto;display:block;filter:drop-shadow(0 0 4px #d4a84b66)}
+.brandlink{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none}
+.bname{font:400 11px/1 Silkscreen,ui-monospace,monospace;letter-spacing:.06em;color:#f1d88f;text-shadow:0 0 6px #d4a84b66}
+.brandlink:active .brand{transform:scale(.95)}
+.brand{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 30%,#2a2117,#0d0a07 75%);box-shadow:inset 0 0 0 1.5px #d4a84b,inset 0 0 0 4px #0d0a07,inset 0 0 0 5px #d4a84b55,0 2px 10px #000c}
+.brand img{width:33px;height:auto;display:block;filter:drop-shadow(0 0 4px #d4a84b66)}
 #top .row.vib .brand{animation:vib .55s ease-in-out}
 </style>
 <style>
