@@ -368,6 +368,7 @@ body.undoing #fab{bottom:140px}
 .cnt{font-size:13px!important}
 #nav button{font-size:13px!important}
 .mchip{font-size:13px!important}
+summary .mchip{margin:0 0 0 8px!important;vertical-align:middle}
 .nextc small{font-size:12.5px!important;letter-spacing:.16em!important}
 .tag.miss{font-size:12px!important}
 .pair .ck::after{font-size:12.5px!important}
@@ -553,9 +554,10 @@ const ZTH={'KAER MORHEN':['#8fb0cc','<path d="M2 20 9 7l4 6 3-4 6 11z"/><path d=
 'SKELLIGE':['#62b6da','<path d="M3 16c3 2 6 2 9 0s6-2 9 0"/><path d="M7 13V4l7 7H7"/><path d="M3 20c3 2 6 2 9 0s6-2 9 0"/>','Las islas de los clanes'],
 'HEARTS OF STONE':['#d84a5f','<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/><path d="M9 11.5l2 2 4-4"/>','Expansión: el hombre de los espejos'],
 'BLOOD AND WINE':['#c15c9d','<path d="M7 3h10l-1 6a4 4 0 0 1-8 0z"/><path d="M12 13v6M8 21h8"/>','Expansión: Toussaint']};
-function missPend(z){return quests().filter(o=>o.zone===z&&o.miss&&!done.has(o.id)).length}
-function missChip(z){const n=missPend(z);return n?`<span class="mchip">${n} ${n===1?'se puede perder':'se pueden perder'}</span>`:''}
-function zban(z,p){const t=ZTH[z]||['#d4a84b','',''];return `<div class="zban" data-z="${esc(z)}" style="--z:${t[0]}">${land(z)}<svg viewBox="0 0 24 24" aria-hidden="true">${t[1]}</svg><div><h2>${esc((ZONES[z]||[z])[0])}</h2><small>${esc(t[2])}</small>${missChip(z)}</div><span class="pc">${p} %</span></div>`}
+const RUNS=[];
+function missPend(z,ids){return quests().filter(o=>(ids?ids.includes(o.id):o.zone===z)&&o.miss&&!done.has(o.id)).length}
+function missChip(z,ids){const n=missPend(z,ids);return n?`<span class="mchip">${n} ${n===1?'se puede perder':'se pueden perder'}</span>`:''}
+function zban(z,p,run){const t=ZTH[z]||['#d4a84b','',''];const ids=run==null?null:RUNS[run];return `<div class="zban" data-z="${esc(z)}"${run==null?'':` data-run="${run}"`} style="--z:${t[0]}">${land(z)}<svg viewBox="0 0 24 24" aria-hidden="true">${t[1]}</svg><div><h2>${esc((ZONES[z]||[z])[0])}</h2><small>${esc(t[2])}</small>${missChip(z,ids)}</div><span class="pc">${p} %</span></div>`}
 const FAC={'REINOS DEL NORTE':['#6b9be0','#13213a','<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="M12 7v10M8 11h8"/>'],
 'NILFGAARD':['#d4a84b','#221b0b','<circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M5 19l3-3M16 8l3-3"/>'],
 "SCOIA'TAEL":['#86c25d','#14240f','<path d="M5 19C5 10 10 5 20 4c-1 10-6 15-15 15z"/><path d="M5 19 13 11"/>'],
@@ -629,7 +631,7 @@ const LAND={'KAER MORHEN':'<path d="M0 60L28 26l14 12 26-28 24 30 14-10 18 16 22
 function land(z){const l=LAND[z];return l?`<svg class="land" viewBox="0 0 240 60" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">${l}</svg>`:''}
 function nextIdx(){let last=-1;D.orden.forEach((o,k)=>{if(o.t==='q'&&!o.any&&done.has(o.id))last=k});
   let i=D.orden.findIndex((o,k)=>k>last&&o.t==='q'&&!done.has(o.id));if(i<0)i=D.orden.findIndex(o=>o.t==='q'&&!done.has(o.id));return i}
-function syncZone(id){const o=quests().find(x=>x.id===id);if(!o)return;const zq=quests().filter(x=>x.zone===o.zone).map(x=>x.id);document.querySelectorAll('.zban').forEach(b=>{if(b.dataset.z===o.zone){const pc=b.querySelector('.pc');if(pc)pc.textContent=pct(zq)+' %';const mc=b.querySelector('.mchip');const tmp=document.createElement('div');tmp.innerHTML=missChip(o.zone);const nm=tmp.firstElementChild;if(mc&&nm)mc.replaceWith(nm);else if(mc)mc.remove();else if(nm)b.querySelector('small').after(nm)}})}
+function syncZone(id){const o=quests().find(x=>x.id===id);if(!o)return;const zq=quests().filter(x=>x.zone===o.zone).map(x=>x.id);document.querySelectorAll('.zban').forEach(b=>{if(b.dataset.z===o.zone){const pc=b.querySelector('.pc');if(pc)pc.textContent=pct(zq)+' %';const mc=b.querySelector('.mchip');const ids=b.dataset.run!=null?RUNS[+b.dataset.run]:null;if(ids&&!ids.includes(id))return;const tmp=document.createElement('div');tmp.innerHTML=missChip(o.zone,ids);const nm=tmp.firstElementChild;if(mc&&nm)mc.replaceWith(nm);else if(mc)mc.remove();else if(nm)b.querySelector('small').after(nm)}})}
 function syncNext(){const n=document.querySelector('.nextc');if(!n)return;const tmp=document.createElement('div');tmp.innerHTML=nextCard();const nn=tmp.firstElementChild;nn.classList.add('nflash');n.replaceWith(nn)}
 function nextCard(){const i=nextIdx();if(i<0)return `<div class="nextc"><small>Tu próxima misión</small><b class="nname">¡Completaste todas las misiones!</b></div>`;
   const o=D.orden[i];const cat=CATS[o.cat]||CATS.other;const lv=level(o.name);const [zn]=ZONES[o.zone]||[o.zone];
@@ -754,9 +756,10 @@ function vOrden(){
     list.push(o);
   }
   const shown=list.slice(0,st.limit);
+  RUNS.length=0;const runOf=new Map();{let rz=null;for(const o of list){if(o.t==='note')continue;if(o.zone!==rz){rz=o.zone;RUNS.push([])}RUNS[RUNS.length-1].push(o.id);runOf.set(o.id,RUNS.length-1)}}
   for(const o of shown){
     if(o.t==='note'){h+=`<div class="note">${esc(o.text)}</div>`;continue}
-    if(o.zone!==z){z=o.zone;const zq=quests().filter(x=>x.zone===z).map(x=>x.id);h+=zban(z,pct(zq))}
+    if(o.zone!==z){z=o.zone;const zq=quests().filter(x=>x.zone===z).map(x=>x.id);h+=zban(z,pct(zq),runOf.get(o.id))}
     h+=qcard(o);
   }
   if(!list.length)h+='<p class="empty">No hay misiones con estos filtros.</p>';
@@ -768,7 +771,7 @@ function vRegiones(){
   h+=`<div class="box">${bar('Todas las misiones',quests().map(o=>o.id),'var(--acc)')}</div>`;
   for(const z of Object.keys(ZONES)){
     const zq=quests().filter(o=>o.zone===z);if(!zq.length)continue;
-    h+=`<details class="box"${st.open.has('z'+z)?' open':''} data-z="${esc(z)}"><summary>${esc(ZONES[z][0])} <span class="small">${pct(zq.map(o=>o.id))} %</span></summary>`;
+    h+=`<details class="box"${st.open.has('z'+z)?' open':''} data-z="${esc(z)}"><summary>${esc(ZONES[z][0])} <span class="small">${pct(zq.map(o=>o.id))} %</span>${missChip(z)}</summary>`;
     h+=bar('Total',zq.map(o=>o.id));
     for(const [ck_,cv] of Object.entries(CATS)){const l=zq.filter(o=>o.cat===ck_);if(l.length)h+=bar(cv[0],l.map(o=>o.id),cv[1])}
     h+=`<p>${ZONES[z][1]?`<a href="${TIVA}${ZONES[z][1]}/index.html" target="_blank" rel="noopener">Mapa tiva85 ↗</a> · `:''}<a href="${MG}${MGZ[z]}" target="_blank" rel="noopener">Mapa MapGenie ↗</a></p>`;
