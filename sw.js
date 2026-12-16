@@ -1,6 +1,6 @@
 // Guía Witcher 3: copia local para abrir rápido y sin internet.
 // Con conexión siempre trae la versión más nueva; sin conexión usa la guardada.
-const CACHE = 'w3guia-v2';
+const CACHE = 'w3guia-v3';
 const BASE = ['./', './index.html', './data.json', './manifest.webmanifest', './lobo-192.png', './lobo-512.png'];
 
 self.addEventListener('install', e => {

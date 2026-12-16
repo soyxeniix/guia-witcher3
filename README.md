@@ -15,6 +15,7 @@ Orden óptimo de misiones de **The Witcher 3: Wild Hunt** (juego base, Hearts of
 - Cartas de gwynt por facción, equipo de las escuelas de brujo, alquimia, logros y retos.
 - Buscador, sonidos al marcar y música de fondo (se puede apagar).
 - Se puede instalar en el celular o el computador desde **Más → Instalar guía**: queda con su ícono, se abre a pantalla completa y funciona sin internet.
+- En tres idiomas: español latino, inglés y portugués de Brasil. Se elige al entrar la primera vez y se cambia en **Más**. Los resúmenes de las misiones por ahora están solo en español.
 - Tu progreso se guarda en tu navegador. Usa **Progreso → Copiar código** para hacer una copia de seguridad o pasarlo a otro dispositivo.
 
 ## Arquitectura
@@ -33,6 +34,8 @@ Navegador ──► GitHub Pages ──► index.html + data.json + g/*.json + m
 |---|---|
 | `index.html` | Toda la página en un solo archivo: estilos (CSS), estructura (HTML) y lógica (JavaScript puro, sin librerías). |
 | `data.json` | El contenido de la guía: misiones, gwynt, equipo, alquimia, logros, retos, enlaces y textos. |
+| `data.en.json`, `data.pt.json` | El mismo contenido en inglés (texto original de ChrisRi) y en portugués de Brasil (nombres oficiales de la versión brasileña del juego). Mismos `id`, así que el progreso sirve en los tres idiomas. |
+| `i18n/en.json`, `i18n/pt.json` | Traducción de los textos de la interfaz (botones, menús, avisos), con el texto en español como clave. |
 | `g/` | Los resúmenes de las misiones: un archivo `.json` por misión y `g/q.json`, que dice qué archivo le toca a cada misión (`id` → archivo). Varias misiones pueden compartir el mismo resumen. |
 | `manifest.webmanifest` | Nombre, colores e íconos que usa el celular al instalar la guía. |
 | `sw.js` | *Service worker*: guarda una copia de la guía para abrirla sin internet. |
